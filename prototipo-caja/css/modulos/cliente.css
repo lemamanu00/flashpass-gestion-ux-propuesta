@@ -64,9 +64,9 @@
 }
 .cv-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   padding: 18px 24px;
   border: 1px solid var(--line);
   border-radius: var(--r-lg);

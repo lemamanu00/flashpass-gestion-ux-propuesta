@@ -39,7 +39,9 @@ export function vistaPedido(ctx, ev) {
   const { dinero } = ctx.formato;
   let resaltado = null;
   const items = ev.items.map((it) => {
+    // Miniatura de 56 px (R-23) a la izquierda; sin foto, recuadro neutro con el ícono.
     const li = h("li", { class: `cv-item${it.sinStock ? " sin-stock" : ""}` },
+      ctx.componentes.foto({ src: it.imagen, alt: it.titulo, icono: "vaso", tam: 56 }),
       h("div", { class: "cv-item-texto" },
         h("h2", { class: "cv-item-titulo" }, it.titulo),
         (it.detalle ?? []).length ? h("p", { class: "cv-item-detalle" }, it.detalle.join(" · ")) : null,
