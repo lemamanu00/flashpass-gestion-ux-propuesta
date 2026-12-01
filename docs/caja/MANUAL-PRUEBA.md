@@ -6,7 +6,6 @@ Prototipo navegable de la **caja de mostrador con doble pantalla** (piloto: Nube
 
 | Qué | Link |
 |---|---|
-| Portada | https://lemamanu00.github.io/flashpass-gestion-ux-propuesta/ |
 | Caja (dos pantallas) | https://lemamanu00.github.io/flashpass-gestion-ux-propuesta/prototipo-caja/ |
 | Pantalla del cajero | https://lemamanu00.github.io/flashpass-gestion-ux-propuesta/prototipo-caja/caja.html |
 | Pantalla del cliente | https://lemamanu00.github.io/flashpass-gestion-ux-propuesta/prototipo-caja/cliente.html |
