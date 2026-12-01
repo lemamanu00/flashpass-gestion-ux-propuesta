@@ -85,7 +85,7 @@ export function abrirPanelCaja(ctx, alCerrar) {
           accion("Retiro", "Sacar efectivo · lo autoriza un encargado", "minus", () => render(vMovimiento("retiro"))),
           accion("Ingreso", "Sumar efectivo al cajón", "plus", () => render(vMovimiento("ingreso"))),
           accion("Arqueo parcial", "Contar sin cerrar · cambio de cajero", "cash", iniciarArqueoParcial),
-          accion("Cerrar caja", "Conteo ciego y resumen del turno", "lock", iniciarCierre)),
+          accion("Cerrar caja", "Conteo ciego y resumen del turno", "lock", () => iniciarCierre())),
         movs.length > 0 && h("section", { class: "tn-seccion" },
           h("h3", {}, "Movimientos del turno"),
           h("ul", { class: "tn-lista" }, ...movs.map((m) => h("li", { class: "tn-fila" },
@@ -302,12 +302,16 @@ export function abrirPanelCaja(ctx, alCerrar) {
     };
   };
 
-  async function iniciarCierre() {
+  async function iniciarCierre(previoF) {
+    let f = previoF?.personaId ? previoF : null;
+    if (!f) {
+      const resp = await pedir("PIN de quien cierra la caja", "Responsable del cierre · personal o encargado");
+      if (!resp) return;
+      f = { tipo: "cierre", personaId: resp.id };
+    }
+    const resp = store.sel.persona(f.personaId);
     const pend = pendientesDelCierre();
-    if (pend.enEspera.length || pend.abiertos.length) return render(vPendientes());
-    const resp = await pedir("PIN de quien cierra la caja", "Responsable del cierre · personal o encargado");
-    if (!resp) return;
-    const f = { tipo: "cierre", personaId: resp.id };
+    if (pend.enEspera.length || pend.abiertos.length) return render(vPendientes(f));
     const previo = [...store.get().sesionCaja.arqueos].reverse().find((a) => a.tipo === "cierre");
     if (previo) return render(vResultado({ ...f, arqueoId: previo.id }));
     render(vConteo({
@@ -322,37 +326,40 @@ export function abrirPanelCaja(ctx, alCerrar) {
   }
 
   /** F-14: antes de cerrar hay que resolver los pedidos en espera (y los abiertos con ítems). */
-  function vPendientes() {
+  function vPendientes(f) {
     const { enEspera, abiertos } = pendientesDelCierre();
-    const op = store.sel.operador();
+    const quien = f?.personaId; // F-13: descarta quien cierra (el store acepta personaId)
     let motivo = null;
     const botonesDescartar = [];
     const sel = chips(D.sugerencias.motivosDescarteEspera, (m) => { motivo = m; botonesDescartar.forEach((b) => b.setDeshabilitado(false)); });
     const hecho = enEspera.length === 0 && abiertos.length === 0;
+    const descartar = (ids) => {
+      for (const id of ids) { const r = A.pedido.descartarEnEspera(id, { motivo, personaId: quien }); if (!r.ok) return fallo(r); }
+      render(vPendientes(f));
+    };
+    const todos = boton({ texto: `Descartar todos (${enEspera.length})`, variante: "peligro", deshabilitado: true, onClick: () => descartar(enEspera.map((p) => p.id)) });
+    botonesDescartar.push(todos);
     return {
       titulo: "Antes de cerrar",
       cuerpo: h("div", { class: "tn-flujo" },
         h("p", { class: "tn-intro" }, hecho ? "No quedan pedidos por resolver." : "Hay pedidos sin resolver. Resolvelos para poder cerrar la caja."),
         enEspera.length > 0 && h("section", { class: "tn-seccion" },
           h("h3", {}, "En espera"),
-          op ? h("div", {}, h("p", { class: "muted tn-nota" }, "Motivo para descartar"), sel.el)
-            : h("p", { class: "muted tn-nota" }, "Para retomarlos o descartarlos, entrá con tu PIN y abrí En espera."),
+          h("p", { class: "muted tn-nota" }, "Motivo para descartar (vale para todos)"), sel.el,
           h("ul", { class: "tn-lista" }, ...enEspera.map((p) => {
-            const b = boton({
-              texto: "Descartar", variante: "peligro", deshabilitado: true,
-              onClick: () => { const r = A.pedido.descartarEnEspera(p.id, { motivo }); if (!r.ok) return fallo(r); render(vPendientes()); },
-            });
-            if (op) botonesDescartar.push(b);
+            const b = boton({ texto: "Descartar", variante: "peligro", deshabilitado: true, onClick: () => descartar([p.id]) });
+            botonesDescartar.push(b);
             return h("li", { class: "tn-fila" },
               h("div", {}, h("strong", {}, `${F.numeroPedido(p.numero)} · ${primer(p.tomadoPor)}`), h("span", { class: "muted" }, ` · ${F.hace(p.creadoEn)} · ${F.dinero(store.sel.totalPedido(p))}`)),
-              op && b);
-          }))),
+              b);
+          })),
+          enEspera.length > 1 && todos),
         abiertos.length > 0 && h("section", { class: "tn-seccion" },
           h("h3", {}, "Abiertos"),
           h("p", { class: "muted tn-nota" }, "Cobralos o ponelos en espera desde la venta."),
           h("ul", { class: "tn-lista" }, ...abiertos.map((p) => h("li", { class: "tn-fila" },
             h("div", {}, h("strong", {}, `${F.numeroPedido(p.numero)} · ${primer(p.tomadoPor)}`), h("span", { class: "muted" }, ` · ${p.items.length} ${p.items.length === 1 ? "ítem" : "ítems"} · ${F.dinero(store.sel.totalPedido(p))}`))))))),
-      pie: [volver(), boton({ texto: "Seguir con el cierre", variante: "primario", grande: true, deshabilitado: !hecho, onClick: iniciarCierre })],
+      pie: [volver(), boton({ texto: "Seguir con el cierre", variante: "primario", grande: true, deshabilitado: !hecho, onClick: () => iniciarCierre(f) })],
     };
   }
 
@@ -404,7 +411,7 @@ export function abrirPanelCaja(ctx, alCerrar) {
     function cerrar() {
       const r = A.caja.cerrar({ personaId: f.personaId, fondoQueQueda: fondo });
       if (r.ok) return mostrarReporte(ctx, r.reporte);
-      if (r.motivo === "pedidos_en_espera" || r.motivo === "pedido_abierto") return render(vPendientes());
+      if (r.motivo === "pedidos_en_espera" || r.motivo === "pedido_abierto") return render(vPendientes(f));
       if (r.motivo === "requiere_encargado_diferencia") return render(vResultado({ ...f, arqueoId: arq.id }));
       fallo(r);
     }
