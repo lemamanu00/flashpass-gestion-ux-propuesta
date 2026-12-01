@@ -39,19 +39,22 @@ export const personas = [
 // ------------------------------------------------------------------ catálogo
 
 /** @type {import("./contrato.js").Categoria[]} */
+/** Convención R-23: prototipo-caja/img/productos/<id>.webp (ver img/productos/README.md). */
+const img = (id) => `img/productos/${id}.webp`;
+
 export const categorias = [
-  { id: "vasos", nombre: "Vasos", orden: 1 },
-  { id: "bebidas", nombre: "Bebidas", orden: 2 },
+  { id: "vasos", nombre: "Vasos", imagen: img("vasos"), orden: 1 },
+  { id: "bebidas", nombre: "Bebidas", imagen: img("bebidas"), orden: 2 },
 ];
 
 /** @type {import("./contrato.js").Producto[]} */
 export const productos = [
-  { id: "vaso-chico", nombre: "Vaso chico", categoriaId: "vasos", precio: 5900, gruposModificadores: ["base", "sabor-sorbet", "toppings"], insumoId: "vaso-chico", activo: true },
-  { id: "vaso-mediano", nombre: "Vaso mediano", categoriaId: "vasos", precio: 7900, gruposModificadores: ["base", "sabor-sorbet", "toppings"], insumoId: "vaso-mediano", activo: true },
-  { id: "vaso-grande", nombre: "Vaso grande", categoriaId: "vasos", precio: 9900, gruposModificadores: ["base", "sabor-sorbet", "toppings"], insumoId: "vaso-grande", activo: true },
-  { id: "agua-sin-gas", nombre: "Agua sin gas", categoriaId: "bebidas", precio: 1800, gruposModificadores: [], insumoId: "agua-sin-gas", activo: true },
-  { id: "agua-con-gas", nombre: "Agua con gas", categoriaId: "bebidas", precio: 1800, gruposModificadores: [], insumoId: "agua-con-gas", activo: true },
-  { id: "limonada", nombre: "Limonada", categoriaId: "bebidas", precio: 3200, gruposModificadores: [], insumoId: "limonada", activo: true },
+  { id: "vaso-chico", nombre: "Vaso chico", imagen: img("vaso-chico"), categoriaId: "vasos", precio: 5900, gruposModificadores: ["base", "sabor-sorbet", "toppings"], insumoId: "vaso-chico", activo: true },
+  { id: "vaso-mediano", nombre: "Vaso mediano", imagen: img("vaso-mediano"), categoriaId: "vasos", precio: 7900, gruposModificadores: ["base", "sabor-sorbet", "toppings"], insumoId: "vaso-mediano", activo: true },
+  { id: "vaso-grande", nombre: "Vaso grande", imagen: img("vaso-grande"), categoriaId: "vasos", precio: 9900, gruposModificadores: ["base", "sabor-sorbet", "toppings"], insumoId: "vaso-grande", activo: true },
+  { id: "agua-sin-gas", nombre: "Agua sin gas", imagen: img("agua-sin-gas"), categoriaId: "bebidas", precio: 1800, gruposModificadores: [], insumoId: "agua-sin-gas", activo: true },
+  { id: "agua-con-gas", nombre: "Agua con gas", imagen: img("agua-con-gas"), categoriaId: "bebidas", precio: 1800, gruposModificadores: [], insumoId: "agua-con-gas", activo: true },
+  { id: "limonada", nombre: "Limonada", imagen: img("limonada"), categoriaId: "bebidas", precio: 3200, gruposModificadores: [], insumoId: "limonada", activo: true },
 ];
 
 const porVaso = (chico, mediano, grande, insumoId) => [
@@ -61,7 +64,7 @@ const porVaso = (chico, mediano, grande, insumoId) => [
 ];
 
 const topping = (id, nombre, insumoId, cantidad = 30, unidad = "g") => ({
-  id, nombre, precio: 0, insumoId, receta: [{ insumoId, cantidad, unidad }], activa: true,
+  id, nombre, imagen: img(id), precio: 0, insumoId, receta: [{ insumoId, cantidad, unidad }], activa: true,
 });
 
 /** @type {import("./contrato.js").GrupoModificadores[]} */
@@ -70,10 +73,10 @@ export const grupos = [
     id: "base", nombre: "Base", min: 1, max: 1, permiteRepetir: false, incluidos: {}, precioExtra: 0,
     preseleccionarSiUnica: false,
     opciones: [
-      { id: "yogur", nombre: "Yogur", precio: 0, receta: porVaso(150, 220, 300, "yogur"), activa: true },
-      { id: "sorbet", nombre: "Sorbet", precio: 0, activa: true },
+      { id: "yogur", nombre: "Yogur", imagen: img("yogur"), precio: 0, receta: porVaso(150, 220, 300, "yogur"), activa: true },
+      { id: "sorbet", nombre: "Sorbet", imagen: img("sorbet"), precio: 0, activa: true },
       // Mixto = yogur + 1 sorbet (D-04). El yogur va a medias; el sabor de sorbet descuenta su porción completa (aproximación del prototipo).
-      { id: "mixto", nombre: "Mixto", precio: 0, receta: porVaso(75, 110, 150, "yogur"), activa: true },
+      { id: "mixto", nombre: "Mixto", imagen: img("mixto"), precio: 0, receta: porVaso(75, 110, 150, "yogur"), activa: true },
     ],
   },
   {
@@ -81,9 +84,9 @@ export const grupos = [
     preseleccionarSiUnica: true,
     visibleSi: { grupoId: "base", opcionIdEn: ["sorbet", "mixto"] },
     opciones: [
-      { id: "mango", nombre: "Mango", precio: 0, receta: porVaso(150, 220, 300, "sorbet-mango"), activa: true },
-      { id: "frutos-rojos", nombre: "Frutos rojos", precio: 0, receta: porVaso(150, 220, 300, "sorbet-frutos-rojos"), activa: false },
-      { id: "limon", nombre: "Limón", precio: 0, receta: porVaso(150, 220, 300, "sorbet-limon"), activa: false },
+      { id: "mango", nombre: "Mango", imagen: img("mango"), precio: 0, receta: porVaso(150, 220, 300, "sorbet-mango"), activa: true },
+      { id: "frutos-rojos", nombre: "Frutos rojos", imagen: img("frutos-rojos"), precio: 0, receta: porVaso(150, 220, 300, "sorbet-frutos-rojos"), activa: false },
+      { id: "limon", nombre: "Limón", imagen: img("limon"), precio: 0, receta: porVaso(150, 220, 300, "sorbet-limon"), activa: false },
     ],
   },
   {

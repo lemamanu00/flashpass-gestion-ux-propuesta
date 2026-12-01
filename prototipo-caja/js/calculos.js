@@ -328,7 +328,7 @@ function agregados(it, grupoId) {
  */
 export function vistaItem(s, it) {
   const prod = producto(s, it.productoId);
-  if (!prod) return { titulo: "—", detalle: [], precio: 0, sinStock: false };
+  if (!prod) return { titulo: "—", detalle: [], precio: 0, sinStock: false, imagen: undefined };
   const grupos = gruposVisibles(s, it);
   const principales = grupos.filter((g) => g.min >= 1 && g.max === 1);
   let titulo = prod.nombre;
@@ -357,7 +357,7 @@ export function vistaItem(s, it) {
     }
   }
   if (it.nota) detalle.push(`Nota: ${it.nota}`);
-  return { titulo, detalle, precio: it.precioUnitario * it.cantidad, sinStock: itemSinStock(s, it) };
+  return { titulo, detalle, precio: it.precioUnitario * it.cantidad, sinStock: itemSinStock(s, it), imagen: prod.imagen };
 }
 
 // ------------------------------------------------------------------ eventos hacia la pantalla del cliente (§3 del contrato)
@@ -409,6 +409,7 @@ export function eventoCliente(s) {
       const v = vistaItem(s, it);
       return {
         id: it.id, titulo: v.titulo, detalle: v.detalle, precio: v.precio,
+        ...(v.imagen ? { imagen: v.imagen } : {}),
         ...(v.sinStock ? { sinStock: true } : {}),
         ...(s.ui.ultimoAgregadoId === it.id ? { recienAgregado: true } : {}),
       };

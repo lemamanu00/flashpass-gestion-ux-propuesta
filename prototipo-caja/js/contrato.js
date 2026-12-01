@@ -144,6 +144,7 @@
  * @property {string} titulo                "Vaso mediano · Mixto (yogur + Mango)"
  * @property {string[]} detalle             ["Granola ×2", "Banana", "Coco +$ 1.200"]
  * @property {Money} precio
+ * @property {string} [imagen]              miniatura (R-23)
  * @property {boolean} [sinStock]
  * @property {boolean} [recienAgregado]
  */
