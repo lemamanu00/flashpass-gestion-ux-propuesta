@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <title>Caja · Nube Frozen Yogurt</title>
+  <link rel="stylesheet" href="css/modulos/pin.css" />
+  <link rel="stylesheet" href="css/modulos/turno.css" />
+  <link rel="stylesheet" href="css/modulos/armado.css" />
+  <link rel="stylesheet" href="css/modulos/stock.css" />
+  <link rel="stylesheet" href="css/modulos/cobro.css" />
+</head>
+<body data-pantalla="caja" data-ui="pin">
+  <div class="caja" id="caja">
+    <!-- Cabecera de la venta (§2). Slots: cab-espera (T3), cab-stock (T2), cab-equipos (T1), cab-aviso-bloqueo (T1) -->
+    <header id="cabecera" class="cabecera">
+      <button id="cab-logo" class="cab-logo" type="button" aria-label="Nube Frozen Yogurt"></button>
+      <div id="cab-operador" class="cab-operador"></div>
+      <div id="cab-espera" class="cab-slot"></div>
+      <div id="cab-stock" class="cab-slot"></div>
+      <div id="cab-equipos" class="cab-slot"></div>
+      <div class="cab-espaciador"></div>
+      <div id="cab-menu" class="cab-menu"></div>
+      <div id="cab-bloquear" class="cab-bloquear"></div>
+      <div id="cab-aviso-bloqueo" class="cab-aviso-bloqueo"></div>
+    </header>
+
+    <!-- Mostrador: Catálogo | Armado / Cobro | Ticket -->
+    <main class="mostrador" id="mostrador">
+      <section id="col-catalogo" class="col col-catalogo" aria-label="Catálogo"></section>
+      <section id="col-central" class="col col-central" aria-label="Armado y cobro">
+        <div id="col-armado" class="col-armado"></div>
+        <div id="col-cobro" class="col-cobro"></div>
+      </section>
+      <aside id="col-ticket" class="col col-ticket" aria-label="Ticket"></aside>
+    </main>
+
+    <!-- Pantalla completa S-01 (PIN / caja cerrada / fichar) -->
+    <div id="modulo-pin" class="modulo-pin"></div>
+    <!-- Hosts sin lugar fijo: pintan hojas en #capa-hojas -->
+    <div id="modulo-turno" class="modulo-host"></div>
+    <div id="modulo-stock" class="modulo-host"></div>
+  </div>
+  <div id="capa-hojas" class="capa-hojas"></div>
+  <div id="capa-avisos" class="capa-avisos" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

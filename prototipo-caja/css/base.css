@@ -1,0 +1,215 @@
+/* =========================================================
+   Caja v2 · base. Dueño: T0 Fundación.
+   - Los tokens vienen de la v1 (prototipo/styles.css) vía el enlace simbólico v1-styles.css: no se duplican.
+   - Layout del mostrador: cabecera (§2) + 3 columnas Catálogo | Armado/Cobro | Ticket.
+   - Componentes compartidos: botón, hoja, aviso, teclado numérico, conteo de billetes, panel de simulación.
+   ========================================================= */
+@import url("v1-styles.css");
+
+:root {
+  /* Layout del mostrador (no son tokens de la v1: son proporciones de las columnas) */
+  --alto-cabecera: 72px;
+  --ancho-catalogo: clamp(300px, 24vw, 480px);
+  --ancho-ticket: clamp(340px, 26vw, 480px);
+}
+
+[hidden] { display: none !important; }
+body { overflow: hidden; }
+body.portada, body.pantalla-cliente { overflow: auto; }
+h1, h2, h3 { margin: 0; }
+
+/* Táctil: controles ≥ 48 px, acción principal 64 px (R-20). Pisa la altura de 40 px de la v1. */
+.btn { height: var(--touch); min-height: var(--touch); padding: 0 var(--s-5); font-size: 15px; }
+.btn.lg { height: var(--touch-lg); min-height: var(--touch-lg); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.danger { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.btn .btn-sub { font-weight: 400; color: inherit; opacity: .8; }
+.chip { min-height: var(--touch); height: var(--touch); padding: 0 var(--s-4); }
+.pendiente { display: grid; place-content: center; justify-items: center; gap: var(--s-2); min-height: 100%; padding: var(--s-6); text-align: center; color: var(--muted); }
+.pendiente strong { color: var(--fg); font-size: 18px; }
+.pendiente-evento { max-width: 90vw; max-height: 50vh; overflow: auto; margin: var(--s-4) 0 0; padding: var(--s-4); text-align: left; font: 12px/1.4 var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); }
+.pendiente-chip { color: var(--muted); }
+.error-modulo { padding: var(--s-5); color: var(--bad); }
+
+/* ---------------------------------------------------------
+   Esqueleto: cabecera + mostrador
+   --------------------------------------------------------- */
+.caja { display: grid; grid-template-rows: var(--alto-cabecera) minmax(0, 1fr); height: 100vh; }
+
+.cabecera {
+  position: relative; display: flex; align-items: center; gap: var(--s-3);
+  padding: 0 var(--s-5); border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.cab-logo { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 var(--s-2); border-radius: var(--r-md); }
+.cab-operador { display: flex; align-items: center; min-width: 0; }
+.cab-op { display: flex; align-items: center; gap: var(--s-3); }
+.cab-op .avatar { width: 40px; height: 40px; font-size: 14px; }
+.cab-op-texto { display: flex; flex-direction: column; line-height: 1.2; }
+.cab-op-texto .muted { font-size: 13px; }
+.cab-slot { display: flex; align-items: center; gap: var(--s-2); }
+.cab-espaciador { flex: 1; }
+.cab-btn { gap: var(--s-2); }
+.cab-aviso-bloqueo { position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; pointer-events: none; }
+.cab-menu { position: relative; }
+.menu-pop {
+  position: absolute; right: 0; top: calc(100% + var(--s-2)); z-index: 30; min-width: 280px;
+  display: flex; flex-direction: column; padding: var(--s-2);
+  background: var(--card-2); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+}
+.menu-item { display: flex; align-items: center; gap: var(--s-3); min-height: var(--touch); padding: 0 var(--s-3); border-radius: var(--r-sm); text-align: left; font-size: 15px; }
+.menu-item:active { background: var(--card-3); }
+
+.mostrador { display: grid; grid-template-columns: var(--ancho-catalogo) minmax(0, 1fr) var(--ancho-ticket); min-height: 0; }
+.col { min-height: 0; min-width: 0; overflow-y: auto; }
+.col-catalogo { border-right: 1px solid var(--line); transition: opacity .2s var(--ease); }
+.col-central { position: relative; display: flex; flex-direction: column; }
+.col-armado, .col-cobro { flex: 1; min-height: 0; overflow-y: auto; }
+.col-ticket { background: var(--card); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+
+/* Armado ⇄ cobro en la misma columna (S-03 reemplaza al armado; el ticket sigue visible) */
+.col-cobro { display: none; }
+body[data-ui="cobro"] .col-armado, body[data-ui="esperando"] .col-armado, body[data-ui="confirmacion"] .col-armado { display: none; }
+body[data-ui="cobro"] .col-cobro, body[data-ui="esperando"] .col-cobro, body[data-ui="confirmacion"] .col-cobro { display: block; }
+body[data-ui="cobro"] .col-catalogo, body[data-ui="esperando"] .col-catalogo, body[data-ui="confirmacion"] .col-catalogo { opacity: .4; }
+
+/* S-01: pantalla completa de bloqueo / PIN */
+.modulo-pin { display: none; position: fixed; inset: 0; z-index: 40; overflow: auto; background: var(--bg); }
+body[data-ui="pin"] .modulo-pin { display: block; }
+.modulo-pin > .pendiente { min-height: 100vh; }
+.modulo-host { display: contents; }
+
+/* ---------------------------------------------------------
+   Hojas (paneles). No tapan el ticket salvo `cubreTicket`.
+   --------------------------------------------------------- */
+.capa-hojas { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.hoja-fondo {
+  position: absolute; inset: 0 var(--ancho-ticket) 0 0; display: flex; pointer-events: auto;
+  background: color-mix(in srgb, var(--bg) 62%, transparent); animation: aparecer .2s var(--ease);
+  transition: opacity .2s var(--ease);
+}
+.hoja-fondo.cubre-ticket { right: 0; }
+.hoja-fondo.saliendo { opacity: 0; }
+.hoja {
+  display: flex; flex-direction: column; max-height: 100%; min-width: 0;
+  background: var(--card); border: 1px solid var(--line-strong);
+}
+.hoja-centro { margin: auto; border-radius: var(--r-xl); max-height: calc(100% - var(--s-8)); animation: subir .22s var(--ease); }
+.hoja-derecha { margin-left: auto; border-width: 0 0 0 1px; animation: deslizar-der .22s var(--ease); }
+.hoja-izquierda { margin-right: auto; border-width: 0 1px 0 0; animation: deslizar-izq .22s var(--ease); }
+.hoja-angosta { width: min(400px, 100%); }
+.hoja-media { width: min(560px, 100%); }
+.hoja-ancha { width: min(820px, 100%); }
+.hoja-completa { width: 100%; border-radius: 0; }
+.hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5); border-bottom: 1px solid var(--line); }
+.hoja-titulo { font-size: 18px; font-weight: 600; }
+.hoja-cerrar { width: var(--touch); padding: 0; }
+.hoja-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-5); }
+.hoja-pie { display: flex; justify-content: flex-end; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-top: 1px solid var(--line); }
+
+/* S-11 · autorizar con PIN de encargado */
+.aut { display: flex; flex-direction: column; gap: var(--s-4); align-items: center; }
+.aut-detalle { margin: 0; color: var(--muted); text-align: center; }
+.aut-mensaje { margin: 0; min-height: 22px; text-align: center; color: var(--muted); }
+.aut-mensaje.error { color: var(--bad); }
+
+/* ---------------------------------------------------------
+   Avisos (toast)
+   --------------------------------------------------------- */
+.capa-avisos { position: fixed; top: var(--s-4); left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: var(--s-2); pointer-events: none; }
+.aviso {
+  pointer-events: auto; display: flex; align-items: center; gap: var(--s-3);
+  min-height: var(--touch); padding: 0 var(--s-5); border-radius: 999px;
+  background: var(--card-3); border: 1px solid var(--line-strong); font-size: 15px;
+  animation: bajar .2s var(--ease); transition: opacity .2s var(--ease);
+}
+.aviso.saliendo { opacity: 0; }
+.aviso-ok { border-color: var(--ok); } .aviso-ok .icon { color: var(--ok); }
+.aviso-warn { border-color: var(--warn); } .aviso-warn .icon { color: var(--warn); }
+.aviso-bad { border-color: var(--bad); } .aviso-bad .icon { color: var(--bad); }
+.aviso-info .icon { color: var(--info); }
+.aviso-accion { margin-right: calc(var(--s-4) * -1); color: var(--violet-200); }
+
+/* ---------------------------------------------------------
+   Teclado numérico
+   --------------------------------------------------------- */
+.teclado { display: flex; flex-direction: column; gap: var(--s-3); width: 100%; max-width: 320px; margin-inline: auto; }
+.tk-visor { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-1); min-height: 72px; padding: var(--s-3) var(--s-4); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); }
+.tk-etiqueta { font-size: 12px; color: var(--muted); }
+.tk-visor-texto { font-size: 32px; font-weight: 700; line-height: 1.1; }
+.tk-puntos { display: flex; gap: var(--s-4); }
+.tk-punto { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted-2); transition: background .12s var(--ease), border-color .12s var(--ease); }
+.tk-punto.lleno { background: var(--violet-200); border-color: var(--violet-200); }
+.tk-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
+.tk-tecla { display: grid; place-items: center; height: var(--touch-lg); border-radius: var(--r-md); background: var(--card-2); font-size: 24px; font-weight: 500; transition: background .12s var(--ease), transform .08s; }
+.tk-tecla:active { background: var(--card-3); transform: scale(.97); }
+.tk-tecla:disabled { opacity: .4; }
+.tk-sec { color: var(--muted); }
+.tk-vacio { display: block; }
+.temblor { animation: temblor .25s var(--ease); }
+
+/* ---------------------------------------------------------
+   Conteo por billete
+   --------------------------------------------------------- */
+.conteo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s-5); align-items: start; }
+.cb-grilla { display: flex; flex-direction: column; gap: var(--s-2); }
+.cb-total { display: flex; align-items: baseline; justify-content: space-between; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--line); }
+.cb-total-monto { font-size: 28px; font-weight: 700; }
+.cb-fila { display: grid; grid-template-columns: minmax(0, 1fr) var(--touch) 72px var(--touch); align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card-2); }
+.cb-fila.activa { border-color: var(--violet); background: var(--violet-soft); }
+.cb-den { display: flex; flex-direction: column; line-height: 1.2; }
+.cb-den-valor { font-size: 17px; font-weight: 600; }
+.cb-sub { font-size: 12px; color: var(--muted); min-height: 15px; }
+.cb-paso { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--r-sm); background: var(--card-3); }
+.cb-paso:disabled { opacity: .35; }
+.cb-cantidad { height: var(--touch); border-radius: var(--r-sm); font-size: 22px; font-weight: 600; background: var(--bg); border: 1px solid var(--line); }
+.cb-fila.con-valor .cb-cantidad { border-color: var(--line-strong); }
+.cb-ayuda { margin: 0 0 var(--s-3); font-size: 13px; text-align: center; }
+
+/* ---------------------------------------------------------
+   Panel de simulación (F2 / 5 toques en el logo)
+   --------------------------------------------------------- */
+.panel-sim {
+  position: fixed; right: var(--s-4); bottom: var(--s-4); z-index: 90; width: 340px; max-height: calc(100vh - var(--s-8)); overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4);
+  background: var(--card-2); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+}
+.sim-cab { display: flex; align-items: center; justify-content: space-between; }
+.sim-cab h2 { font-size: 16px; }
+.panel-sim h3 { margin-top: var(--s-2); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.sim-nota { margin: 0; font-size: 13px; }
+.sim-sw { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); width: 100%; min-height: var(--touch); padding: 0 var(--s-4); border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line); text-align: left; }
+.sim-sw strong { font-size: 13px; font-weight: 500; color: var(--muted); }
+.sim-sw.on { border-color: var(--warn); background: var(--warn-soft); }
+.sim-sw.on strong { color: var(--warn); }
+.sim-atajos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.sim-atajos .btn { padding: 0 var(--s-2); font-size: 14px; }
+
+/* ---------------------------------------------------------
+   Portada (index.html)
+   --------------------------------------------------------- */
+.portada { display: grid; place-items: center; min-height: 100vh; padding: var(--s-6); }
+.portada-caja { width: min(640px, 100%); display: flex; flex-direction: column; gap: var(--s-4); }
+.portada-caja h1 { font-size: 28px; font-weight: 600; }
+.portada-caja p { margin: 0; }
+.portada-botones { display: grid; gap: var(--s-3); }
+.portada-guia h2 { font-size: 15px; margin-bottom: var(--s-3); }
+.portada-guia ol { margin: 0 0 var(--s-4); padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
+
+/* ---------------------------------------------------------
+   Animaciones (≤ 250 ms con --ease) y movimiento reducido
+   --------------------------------------------------------- */
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes subir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes bajar { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes deslizar-der { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes deslizar-izq { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes temblor { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Pantallas angostas (solo para poder revisar el esqueleto en una ventana chica) */
+@media (max-width: 1100px) {
+  :root { --ancho-catalogo: 260px; --ancho-ticket: 320px; }
+  .conteo { grid-template-columns: 1fr; }
+}
