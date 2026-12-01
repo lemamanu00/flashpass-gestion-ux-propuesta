@@ -127,7 +127,7 @@ export function montar(contenedor, ctx) {
     const tamanos = e.catalogo.productos.filter((p) => p.activo && p.categoriaId === categoriaId && p.gruposModificadores.length > 0);
     contenedor.replaceChildren(h("div", { class: "armado" },
       h("header", { class: "armado-cab" }, h("div", {}, h("span", { class: "armado-estado" }, "Nuevo ítem"), h("h2", {}, "Elegí el tamaño"))),
-      h("div", { class: "grilla-prod" },
+      h("div", { class: "grilla-prod tamanos" },
         ...tamanos.map((t) => botonOpcion({
           clave: `prod:${t.id}`, nombre: t.nombre, detalle: dinero(t.precio), ref: { productoId: t.id }, formato: "tarjeta",
           imagen: t.imagen, iconoFoto: iconoCat(t.categoriaId),
