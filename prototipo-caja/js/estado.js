@@ -278,6 +278,7 @@ function crearImpresiones(d, p) {
   const ok = !d.sim.sinPapel;
   const base = { pedidoId: p.id, estado: ok ? "impresa" : "pendiente", ...(ok ? {} : { motivo: "sin_papel" }), en: ahoraISO() };
   d.impresiones.push({ id: C.nuevoId("imp"), tipo: "comanda", ...base });
+  if (p.sinCargo) return; // total $ 0: solo comanda
   const tipo = p.facturacion.estado === "autorizada" ? "factura" : p.facturacion.estado === "pendiente" ? "factura_pendiente" : "no_valido";
   d.impresiones.push({ id: C.nuevoId("imp"), tipo, ...base });
 }
@@ -288,7 +289,7 @@ function finalizarVenta(d, p) {
   p.estado = "cobrado";
   p.cobradoEn = ahoraISO();
   // facturación (simulada, D-08)
-  const facturar = !!cobro.facturar;
+  const facturar = !p.sinCargo && !!cobro.facturar;
   p.facturacion = { facturar, estado: "no_facturada" };
   if (facturar) {
     p.facturacion.tipo = cobro.tipoFactura === "A" ? "A" : "B";
@@ -861,6 +862,19 @@ const acciones = {
      * Cobra en efectivo. `monto` = parte de la venta que cubre (por defecto lo que falta; menos si se divide el pago).
      * `recibido` = con cuánto pagó (por defecto justo). Si cubre todo, cierra la venta (F-09).
      */
+    /** Total $ 0 (descuento 100% o consumo del personal sin cargo): cierra sin pagos ni factura; solo imprime la comanda. */
+    registrarSinCargo({ autorizadoPor } = {}) {
+      return mutar((d) => {
+        const p = requerirPedido(d);
+        if (p.estado !== "cobrando") rechazar("no_esta_cobrando");
+        if (C.totalPedido(p) !== 0) rechazar("total_no_es_cero");
+        requerirEncargado(d, autorizadoPor ?? p.descuento?.autorizadoPor);
+        p.sinCargo = { leyenda: p.descuento?.tipo === "consumo_personal" ? "Consumo del personal" : "Descuento 100%", autorizadoPor: autorizadoPor ?? p.descuento?.autorizadoPor };
+        finalizarVenta(d, p);
+        return { ok: true };
+      });
+    },
+
     registrarEfectivo({ monto, recibido } = {}) {
       return mutar((d) => {
         const p = requerirPedido(d);
