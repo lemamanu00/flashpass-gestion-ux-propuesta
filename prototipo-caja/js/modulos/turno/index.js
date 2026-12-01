@@ -4,8 +4,27 @@
  * ctx = { store, canal, componentes, datos, formato, contrato, pantalla, slots }  (ver README del prototipo).
  * Solo se cambia el estado con store.acciones.*; solo se edita esta carpeta.
  */
+import { montarEquipos } from "./equipos.js";
+import { abrirPanelCaja } from "./caja.js";
+
 export function montar(contenedor, ctx) {
-  const { h } = ctx.componentes;
-  ctx.slots.cabEquipos.replaceChildren(h("span", { class: "chip pendiente-chip" }, h("span", { class: "dot" }), "Equipos · T1"));
-  contenedor.replaceChildren(h("span", { class: "sr" }, "Pendiente: T1 · Caja y turno"));
+  const { store } = ctx;
+  montarEquipos(ctx);
+
+  let abierta = null;
+  function sincronizar() {
+    const quiere = store.get().ui.panel === "caja";
+    if (quiere && !abierta) {
+      abierta = abrirPanelCaja(ctx, () => {
+        abierta = null;
+        if (store.get().ui.panel === "caja") store.acciones.ui.cerrarPanel();
+      });
+    } else if (!quiere && abierta) {
+      const a = abierta;
+      abierta = null;
+      a.cerrar();
+    }
+  }
+  sincronizar();
+  store.suscribir(sincronizar);
 }
