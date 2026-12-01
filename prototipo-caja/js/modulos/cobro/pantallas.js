@@ -197,8 +197,7 @@ export function montarPantallas(contenedor, ctx) {
       ...imps.filter((i) => ["comanda", comprobante?.tipo].includes(i.tipo) && i.tipo !== "nota_credito").slice(0, 2).map((i) => papelDe(ctx, e, p, i.tipo)));
     return h("div", { class: "co cf" },
       h("div", { class: "cf-cab" }, icono("check", "cf-check"),
-        h("div", { class: "cf-tit" }, h("h2", {}, `#${p.numero} cobrado`), h("p", { class: "muted" }, [mediosDe(p), `${personaNombre(e, p.tomadoPor)}`].join(" · "))),
-        boton({ texto: "Nueva venta", variante: "primario", grande: true, clase: "cf-nueva", onClick: () => A.pago.cerrarConfirmacion() })),
+        h("div", { class: "cf-tit" }, h("h2", {}, `#${p.numero} cobrado`), h("p", { class: "muted" }, [mediosDe(p), `${personaNombre(e, p.tomadoPor)}`].join(" · ")))),
       efectivo && h("div", { class: "co-vuelto ok" }, h("small", {}, "Vuelto"), h("strong", {}, dinero(efectivo.vuelto))),
       h("section", { class: "cf-imp", "aria-label": "Impresión" },
         h("div", { class: "cf-imp-fila" }, icono("printer"), h("span", {}, "Comanda"), h("strong", { class: imps.find((i) => i.tipo === "comanda")?.estado === "pendiente" ? "pend" : "" }, estadoImp(imps.find((i) => i.tipo === "comanda")))),
@@ -208,7 +207,7 @@ export function montarPantallas(contenedor, ctx) {
         h("button", { type: "button", class: "btn cf-ver", "aria-expanded": String(local.previa), onClick: () => { local.previa = !local.previa; render(); } },
           icono(local.previa ? "x" : "receipt"), local.previa ? "Ocultar vista previa" : "Ver lo que se imprime"),
         vista),
-      );
+      h("footer", { class: "co-pie cf-pie" }, boton({ texto: "Nueva venta", variante: "primario", grande: true, clase: "cf-nueva", onClick: () => A.pago.cerrarConfirmacion() })));
   }
 
   // ------------------------------------------------------------------ montaje

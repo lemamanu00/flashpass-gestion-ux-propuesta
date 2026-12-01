@@ -101,7 +101,7 @@ button.tc-cuerpo { min-height: var(--touch); }
 /* Confirmación */
 .cf-cab { display: flex; align-items: center; gap: var(--s-4); }
 .cf-tit { flex: 1; min-width: 0; }
-.cf-nueva { width: auto; flex: none; min-width: 240px; }
+.cf-pie { margin-top: auto; }
 .cf-cab h2 { font-size: 28px; font-weight: 700; }
 .cf-cab p { margin: 0; }
 .cf-check { width: 56px; height: 56px; padding: 12px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); stroke-width: 2.4; }
