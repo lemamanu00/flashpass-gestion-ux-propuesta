@@ -5,14 +5,17 @@
  */
 export function montar(contenedor, ctx) {
   const { store, componentes, formato, datos } = ctx;
-  const { h, icono, aviso } = componentes;
+  const { h, icono, aviso, foto } = componentes;
   const { dinero, dineroConSigno, primerNombre } = formato;
   const A = store.acciones;
   const sel = store.sel;
   const colCatalogo = ctx.slots.catalogo;
 
   // estado local de la interfaz (no es estado del negocio)
-  let categoriaId = null;
+  let categoriaId = null;        // R-23/D-20: cada pedido nuevo arranca con la primera categoría (Vasos)
+  let pedidoVisto = undefined;
+  const ICONO_CAT = { vasos: "vaso", bebidas: "botella" };
+  const iconoCat = (id) => ICONO_CAT[id] ?? "box";
   /** F-05: tocar algo con "Sistema: 0" expande ese botón. `clave` identifica el botón. */
   let pendiente = null; // { clave, insumoIds, reintentar() }
 
@@ -39,7 +42,8 @@ export function montar(contenedor, ctx) {
       return r;
     }
     pendiente = null;
-    aviso(r.texto ?? TEXTOS_ERROR[r.motivo] ?? "No se pudo agregar", { nivel: "warn" });
+    // R-21: el aviso de ítem incompleto lo muestra el ticket, no un toast.
+    if (r.motivo !== "item_incompleto") aviso(TEXTOS_ERROR[r.motivo] ?? "No se pudo agregar", { nivel: "warn" });
     pintar();
     return r;
   }
@@ -61,108 +65,85 @@ export function montar(contenedor, ctx) {
         h("button", { type: "button", class: "btn primary", onClick: () => pendiente.reintentar() }, "Hay, agregar")));
   }
 
-  /** Botón de catálogo/opción con etiqueta de disponibilidad. */
-  function botonOpcion({ clave, nombre, detalle, ref, onClick, seleccionada = false, extra = [], bloqueo }) {
+  /**
+   * Botón de opción con etiqueta de disponibilidad (R-23).
+   * `formato: "tarjeta"` = foto cuadrada arriba, nombre y precio abajo (productos);
+   * por defecto = miniatura de 56 px a la izquierda (bases, sabores, toppings, tamaños).
+   */
+  function botonOpcion({ clave, nombre, detalle, ref, onClick, seleccionada = false, bloqueo, imagen, iconoFoto = "box", formato: fmt = "fila", cantidad = 0 }) {
     const d = dispo(ref);
     const tarjeta = tarjetaVerificacion(clave, nombre);
     if (tarjeta) return h("div", { class: "span-todo" }, tarjeta);
     const sinStock = d.estado === "sin_stock";
     const off = sinStock || !!bloqueo;
-    return h("button", {
-      type: "button", class: `opc${seleccionada ? " sel" : ""}${sinStock ? " agotada" : ""}`, disabled: off,
-      "aria-pressed": seleccionada ? "true" : "false", onClick,
-    },
+    const texto = [
       h("span", { class: "opc-nombre" }, nombre),
       detalle && h("span", { class: "opc-detalle" }, detalle),
       bloqueo ? h("span", { class: "opc-aviso" }, bloqueo)
         : d.estado !== "ok" ? h("span", { class: `opc-aviso ${d.estado === "sin_stock" ? "bad" : "warn"}` }, d.texto) : null,
-      ...extra);
+    ];
+    const esTarjeta = fmt === "tarjeta";
+    return h("button", {
+      type: "button", class: `opc${esTarjeta ? " tarjeta" : " con-foto"}${seleccionada ? " sel" : ""}${sinStock ? " agotada" : ""}`, disabled: off,
+      "aria-pressed": seleccionada ? "true" : "false", onClick,
+    },
+      foto({ src: imagen, alt: nombre, icono: iconoFoto, ...(esTarjeta ? {} : { tam: 56 }) }),
+      h("span", { class: "opc-texto" }, ...texto),
+      cantidad > 0 ? h("span", { class: "opc-cuenta", "aria-label": `${cantidad} en el ticket` }, `×${cantidad}`) : null);
   }
 
-  // ------------------------------------------------------------------ catálogo (columna izquierda)
+  // ------------------------------------------------------------------ categorías (columna izquierda, D-20/D-21)
 
-  function pintarCatalogo() {
-    const e = store.get();
-    const cat = e.catalogo;
-    const cats = [...cat.categorias].sort((a, b) => a.orden - b.orden);
-    if (!cats.some((c) => c.id === categoriaId)) categoriaId = cats[0]?.id ?? null;
-    const productos = cat.productos.filter((p) => p.activo && p.categoriaId === categoriaId);
-    const hayUltimo = !!e.operadorId && e.pedidos.some((p) => p.estado === "cobrado" && p.tomadoPor === e.operadorId && p.items.length);
-
-    const combos = h("section", { class: "cat-bloque", "aria-label": "Lo más pedido" },
-      h("h2", { class: "cat-titulo" }, "Lo más pedido"),
-      h("div", { class: "cat-lista" },
-        ...cat.combos.map((c) => {
-          const clave = `combo:${c.id}`;
-          const tarjeta = tarjetaVerificacion(clave, c.titulo);
-          if (tarjeta) return tarjeta;
-          const sinStock = [{ productoId: c.productoId }, ...c.modificadores.map((m) => ({ productoId: c.productoId, grupoId: m.grupoId, opcionId: m.opcionId }))]
-            .some((r) => dispo(r).estado === "sin_stock");
-          const total = comboPrecio(e, c);
-          return h("button", {
-            type: "button", class: `combo${sinStock ? " agotada" : ""}`, disabled: sinStock,
-            onClick: () => ejecutar(clave, (v) => A.pedido.agregarArmado(c.productoId, c.modificadores, { verificado: v })),
-          },
-            h("span", { class: "combo-cab" }, h("strong", {}, c.titulo), h("span", { class: "combo-precio" }, dinero(total))),
-            h("span", { class: "opc-detalle" }, sinStock ? "Sin stock de algún insumo" : c.subtitulo));
-        }),
-        (() => {
-          const clave = "repetir";
-          const tarjeta = tarjetaVerificacion(clave, "Repetir último");
-          if (tarjeta) return tarjeta;
-          return h("button", {
-            type: "button", class: "combo repetir", disabled: !hayUltimo,
-            onClick: () => ejecutar(clave, (v) => A.pedido.repetirUltimo({ verificado: v })),
-          }, h("strong", {}, "Repetir último"), h("span", { class: "opc-detalle" }, hayUltimo ? "Tu última venta, en un toque" : "Todavía no hay una venta tuya"));
-        })()));
-
-    const tabs = h("div", { class: "cat-tabs", role: "tablist" },
+  function pintarCategorias() {
+    const cats = [...store.get().catalogo.categorias].sort((a, b) => a.orden - b.orden);
+    colCatalogo.replaceChildren(h("nav", { class: "categorias", "aria-label": "Categorías" },
       ...cats.map((c) => h("button", {
-        type: "button", role: "tab", class: `cat-tab${c.id === categoriaId ? " sel" : ""}`, "aria-selected": String(c.id === categoriaId),
+        type: "button", class: `cat-btn${c.id === categoriaId ? " sel" : ""}`, "aria-pressed": String(c.id === categoriaId),
+        // R-21: cambiar de categoría nunca se bloquea; un ítem incompleto queda marcado en el ticket
         onClick: () => { categoriaId = c.id; pendiente = null; pintar(); },
-      }, c.nombre)));
-
-    const itemAbierto = e.ui.itemEnArmadoId;
-    const lista = h("div", { class: "cat-grilla" },
-      ...productos.map((p) => botonOpcion({
-        clave: `prod:${p.id}`, nombre: p.nombre, detalle: dinero(p.precio), ref: { productoId: p.id },
-        seleccionada: !!itemAbierto && sel.item(itemAbierto)?.productoId === p.id,
-        onClick: () => ejecutar(`prod:${p.id}`, (v) => A.pedido.agregarProducto(p.id, { verificado: v })),
-      })));
-
-    colCatalogo.replaceChildren(h("div", { class: "catalogo" }, combos, h("section", { class: "cat-bloque" }, tabs, lista)));
+      }, foto({ src: c.imagen, alt: "", icono: iconoCat(c.id), tam: 48 }), h("span", { class: "cat-nombre" }, c.nombre)))));
   }
 
-  /** Precio del combo con las reglas del store (se calcula sobre un ítem de prueba). */
-  function comboPrecio(e, c) {
-    const prod = sel.producto(c.productoId);
-    if (!prod) return 0;
-    const it = { productoId: c.productoId, modificadores: c.modificadores.map((m) => ({ ...m, cantidad: m.cantidad ?? 1, unidadesExtra: 0 })) };
-    // mismo reparto de incluidos que R-08: el tope de incluidos del producto
-    let precio = prod.precio;
-    for (const g of e.catalogo.grupos.filter((x) => prod.gruposModificadores.includes(x.id))) {
-      let restantes = Object.keys(g.incluidos ?? {}).length ? (g.incluidos[prod.id] ?? 0) : 0;
-      for (const m of it.modificadores.filter((x) => x.grupoId === g.id)) {
-        const usadas = Math.min(m.cantidad, restantes);
-        restantes -= usadas;
-        precio += (g.opciones.find((o) => o.id === m.opcionId)?.precio ?? 0) * m.cantidad + (m.cantidad - usadas) * g.precioExtra;
-      }
-    }
-    return precio;
+  // ------------------------------------------------------------------ productos simples (centro)
+
+  function pintarGrilla(e) {
+    const prods = e.catalogo.productos.filter((p) => p.activo && p.categoriaId === categoriaId);
+    const ped = sel.pedidoActual();
+    const enTicket = (id) => (ped?.items ?? []).filter((i) => i.productoId === id).reduce((a, i) => a + i.cantidad, 0);
+    contenedor.replaceChildren(h("div", { class: "armado" },
+      h("header", { class: "armado-cab" }, h("h2", {}, e.catalogo.categorias.find((c) => c.id === categoriaId)?.nombre ?? "")),
+      h("div", { class: "grilla-prod" },
+        ...prods.map((p) => botonOpcion({
+          clave: `prod:${p.id}`, nombre: p.nombre, detalle: dinero(p.precio), ref: { productoId: p.id }, formato: "tarjeta",
+          imagen: p.imagen, iconoFoto: iconoCat(p.categoriaId), cantidad: enTicket(p.id),
+          onClick: () => ejecutar(`prod:${p.id}`, (v) => A.pedido.agregarProducto(p.id, { verificado: v })),
+        })))));
   }
 
   // ------------------------------------------------------------------ armado (columna central)
+
+  /** Vasos sin ítem abierto: directo el paso de tamaño, con tarjetas de producto. */
+  function pintarInicioArmado(e) {
+    const tamanos = e.catalogo.productos.filter((p) => p.activo && p.categoriaId === categoriaId && p.gruposModificadores.length > 0);
+    contenedor.replaceChildren(h("div", { class: "armado" },
+      h("header", { class: "armado-cab" }, h("div", {}, h("span", { class: "armado-estado" }, "Nuevo ítem"), h("h2", {}, "Elegí el tamaño"))),
+      h("div", { class: "grilla-prod" },
+        ...tamanos.map((t) => botonOpcion({
+          clave: `prod:${t.id}`, nombre: t.nombre, detalle: dinero(t.precio), ref: { productoId: t.id }, formato: "tarjeta",
+          imagen: t.imagen, iconoFoto: iconoCat(t.categoriaId),
+          onClick: () => ejecutar(`prod:${t.id}`, (v) => A.pedido.agregarProducto(t.id, { verificado: v })),
+        })))));
+  }
 
   function pintarArmado() {
     const e = store.get();
     const ped = sel.pedidoActual();
     const it = e.ui.itemEnArmadoId && ped ? ped.items.find((i) => i.id === e.ui.itemEnArmadoId && !i.cerrado) : null;
-    if (!it) {
-      contenedor.replaceChildren(h("div", { class: "armado-vacio" },
-        h("strong", {}, "Elegí un producto"),
-        h("span", { class: "muted" }, "Tocá un vaso para armarlo o una bebida para sumarla. El ticket se arma desde el primer toque.")));
-      return;
-    }
+    const prodCat = it ? sel.producto(it.productoId)?.categoriaId : null;
+    const catProductos = e.catalogo.productos.filter((p) => p.activo && p.categoriaId === categoriaId);
+    const categoriaArmable = catProductos.some((p) => p.gruposModificadores.length > 0);
+    if (!categoriaArmable) return pintarGrilla(e);
+    if (!it || prodCat !== categoriaId) return pintarInicioArmado(e);
     const prod = sel.producto(it.productoId);
     const grupos = sel.gruposVisibles(it);
     const verificadoPor = [...new Set(it.verificaciones.map((v) => primerNombre(sel.persona(v.personaId)?.nombre ?? "")))].filter(Boolean);
@@ -181,6 +162,7 @@ export function montar(contenedor, ctx) {
         h("div", { class: "grilla g3" },
           ...tamanos.map((t) => botonOpcion({
             clave: `tam:${t.id}`, nombre: t.nombre.replace(/^Vaso /, "").replace(/^./, (c) => c.toUpperCase()), detalle: dinero(t.precio), ref: { productoId: t.id },
+            imagen: t.imagen, iconoFoto: "vaso",
             seleccionada: t.id === it.productoId,
             onClick: () => { if (t.id !== it.productoId) ejecutar(`tam:${t.id}`, (v) => A.pedido.cambiarProducto(it.id, t.id, { verificado: v })); },
           })))),
@@ -218,7 +200,7 @@ export function montar(contenedor, ctx) {
         ? h("div", { class: `grilla g${Math.min(Math.max(opciones.length, 2), 3)}` },
           ...opciones.map((o) => botonOpcion({
             clave: `op:${g.id}:${o.id}`, nombre: o.nombre, detalle: o.precio ? dineroConSigno(o.precio) : null,
-            ref: { productoId: it.productoId, grupoId: g.id, opcionId: o.id },
+            ref: { productoId: it.productoId, grupoId: g.id, opcionId: o.id }, imagen: o.imagen, iconoFoto: "vaso",
             seleccionada: elegida === o.id, bloqueo: bloqueoPorDependencia(e, g, o.id),
             onClick: () => ejecutar(`op:${g.id}:${o.id}`, (v) => A.pedido.elegirOpcion(it.id, g.id, o.id, { verificado: v })),
           })))
@@ -237,14 +219,16 @@ export function montar(contenedor, ctx) {
           const u = sel.unidadesDe(it, g.id, o.id);
           if (u.cantidad === 0) {
             return botonOpcion({
-              clave: `op:${g.id}:${o.id}`, nombre: o.nombre, ref: { productoId: it.productoId, grupoId: g.id, opcionId: o.id },
+              clave: `op:${g.id}:${o.id}`, nombre: o.nombre, ref: { productoId: it.productoId, grupoId: g.id, opcionId: o.id }, imagen: o.imagen,
               detalle: o.precio ? dineroConSigno(o.precio) : null,
               onClick: () => ejecutar(`op:${g.id}:${o.id}`, (v) => A.pedido.elegirOpcion(it.id, g.id, o.id, { verificado: v })),
             });
           }
           const d = dispo({ productoId: it.productoId, grupoId: g.id, opcionId: o.id });
           const completaExtra = u.extra === u.cantidad;
-          return h("div", { class: `opc sel elegido${completaExtra ? " extra" : ""}` },
+          return h("div", { class: `opc sel elegido con-foto${completaExtra ? " extra" : ""}` },
+            foto({ src: o.imagen, alt: o.nombre, icono: "box", tam: 56 }),
+            h("div", { class: "opc-texto" },
             h("span", { class: "opc-nombre" }, o.nombre),
             u.extra > 0 ? h("span", { class: "extra-marca" }, `${u.extra > 1 ? `${u.extra} extra` : "Extra"} · ${dineroConSigno(u.extra * g.precioExtra)}`) : null,
             d.estado === "sin_stock" ? h("span", { class: "opc-aviso bad" }, d.texto) : null,
@@ -252,7 +236,7 @@ export function montar(contenedor, ctx) {
               h("button", { type: "button", class: "paso", "aria-label": `Sacar ${o.nombre}`, onClick: () => A.pedido.quitarUnidad(it.id, g.id, o.id) }, icono("minus")),
               h("strong", { class: "paso-n", "aria-live": "polite" }, String(u.cantidad)),
               h("button", { type: "button", class: "paso", "aria-label": `Sumar ${o.nombre}`, disabled: d.estado === "sin_stock",
-                onClick: () => ejecutar(`op:${g.id}:${o.id}`, (v) => A.pedido.elegirOpcion(it.id, g.id, o.id, { verificado: v })) }, icono("plus"))));
+                onClick: () => ejecutar(`op:${g.id}:${o.id}`, (v) => A.pedido.elegirOpcion(it.id, g.id, o.id, { verificado: v })) }, icono("plus")))));
         })));
   }
 
@@ -273,16 +257,27 @@ export function montar(contenedor, ctx) {
   // ------------------------------------------------------------------ ciclo
 
   function pintar() {
-    // conserva el scroll de las columnas al repintar
-    const y1 = contenedor.scrollTop, y2 = colCatalogo.scrollTop;
-    pintarCatalogo();
+    const e = store.get();
+    // D-20: cada pedido nuevo arranca con la primera categoría (Vasos)
+    const cats = [...e.catalogo.categorias].sort((a, b) => a.orden - b.orden);
+    if (e.pedidoActualId !== pedidoVisto) { pedidoVisto = e.pedidoActualId; categoriaId = cats[0]?.id ?? null; pendiente = null; }
+    if (!cats.some((c) => c.id === categoriaId)) categoriaId = cats[0]?.id ?? null;
+    // conserva el scroll de la columna central al repintar
+    const y1 = contenedor.scrollTop;
+    pintarCategorias();
     pintarArmado();
-    contenedor.scrollTop = y1; colCatalogo.scrollTop = y2;
+    contenedor.scrollTop = y1;
   }
 
   let ultimoItem = store.get().ui.itemEnArmadoId;
   store.suscribir((nuevo) => {
-    if (nuevo.ui.itemEnArmadoId !== ultimoItem) { ultimoItem = nuevo.ui.itemEnArmadoId; pendiente = null; }
+    if (nuevo.ui.itemEnArmadoId !== ultimoItem) {
+      ultimoItem = nuevo.ui.itemEnArmadoId; pendiente = null;
+      // tocar un ítem en el ticket lo reabre en el centro: se muestra su categoría (R-21)
+      const it = ultimoItem && sel.pedidoActual()?.items.find((i) => i.id === ultimoItem);
+      const cat = it && sel.producto(it.productoId)?.categoriaId;
+      if (cat) categoriaId = cat;
+    }
     pintar();
   });
   pintar();

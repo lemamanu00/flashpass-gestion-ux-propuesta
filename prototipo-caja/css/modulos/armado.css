@@ -1,24 +1,21 @@
 /* T2 · Catálogo y armado. Solo tokens de ../base.css / v1. Dueño: T2. */
 
-/* ---------- Catálogo ---------- */
-.catalogo { display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-4); }
-.cat-bloque { display: flex; flex-direction: column; gap: var(--s-3); }
-.cat-titulo { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.cat-lista { display: flex; flex-direction: column; gap: var(--s-2); }
-.cat-tabs { display: flex; gap: var(--s-2); }
-.cat-tab { flex: 1; height: var(--touch); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); font-weight: 500; color: var(--muted); }
-.cat-tab.sel { background: var(--violet-soft); border-color: var(--violet-200); color: var(--fg); }
-.cat-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
-
-.combo {
-  display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); width: 100%; min-height: var(--touch); padding: var(--s-3) var(--s-4);
-  text-align: left; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); transition: background .15s var(--ease), transform .1s;
+/* ---------- Categorías (columna izquierda, D-20) ---------- */
+.categorias { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); }
+.cat-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); width: 100%; min-height: 104px; padding: var(--s-3);
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); color: var(--muted); font-weight: 600;
+  transition: background .15s var(--ease), border-color .15s var(--ease), transform .1s;
 }
-.combo:active:not(:disabled) { background: var(--card-3); transform: scale(.98); }
-.combo:disabled { opacity: .5; }
-.combo-cab { display: flex; justify-content: space-between; gap: var(--s-3); width: 100%; }
-.combo-precio { color: var(--violet-200); font-weight: 600; }
-.combo.repetir { flex-direction: column; background: transparent; border-style: dashed; }
+.cat-btn:active { transform: scale(.98); background: var(--card-3); }
+.cat-btn.sel { background: var(--violet-soft); border-color: var(--violet-200); color: var(--fg); }
+.cat-nombre { font-size: 15px; }
+
+/* ---------- Grilla de productos: tarjeta con foto cuadrada arriba (R-23) ---------- */
+.grilla-prod { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); }
+.opc.tarjeta { align-items: stretch; justify-content: flex-start; gap: var(--s-2); min-height: 0; padding: var(--s-2); }
+.opc.tarjeta .opc-texto { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--s-2) var(--s-1); }
+.opc-cuenta { position: absolute; top: var(--s-3); right: var(--s-3); min-width: 32px; padding: 2px 8px; border-radius: 999px; background: var(--violet); color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
 
 /* ---------- Opciones (tamaño, base, sabor, toppings, productos) ---------- */
 .opc {
@@ -87,5 +84,9 @@
 /* Listo */
 .armado-pie { position: sticky; bottom: 0; margin-top: auto; padding: var(--s-3) 0 var(--s-1); background: linear-gradient(to top, var(--bg) 70%, transparent); }
 .armado > * { flex-shrink: 0; }
-.catalogo > *, .cat-bloque > * { flex-shrink: 0; }
 .grupo > *, .opc > * { flex-shrink: 0; }
+
+/* Miniatura de 56 px a la izquierda (bases, sabores, toppings, tamaños; R-23) */
+.opc.con-foto { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--s-3); padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1); }
+.opc.con-foto .opc-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.opc.elegido.con-foto { align-items: flex-start; padding: var(--s-1) var(--s-3) var(--s-2) var(--s-1); }
