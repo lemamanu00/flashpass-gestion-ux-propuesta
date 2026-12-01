@@ -321,4 +321,5 @@ export const FLAGS_SIMULACION = Object.freeze({
   arcaCaido: "ARCA no responde",
   sinPapel: "Impresora sin papel",
   sinInternet: "Sin internet",
+  tiemposDemo: "Tiempos de demo (bloqueo 5 s / 10 s)",
 });

@@ -71,7 +71,7 @@ function estadoInicial() {
     devoluciones: [],
     numeracionFiscal: { B: 47, A: 12, NC: 3 },
     // simulación (panel F2)
-    sim: { pagoRechazado: false, arcaCaido: false, sinPapel: false, sinInternet: false },
+    sim: { pagoRechazado: false, arcaCaido: false, sinPapel: false, sinInternet: false, tiemposDemo: false },
     ui: { pantalla: "pin", panel: null, decision: null, itemEnArmadoId: null, ultimoAgregadoId: null, ultimaVentaId: null, simulacion: false },
   };
 }
@@ -413,6 +413,11 @@ const acciones = {
       });
     },
 
+    /** *Cancelar* en la decisión Tomar/Empezar nuevo: limpia `ui.decision` y vuelve a S-01 sin cambios (F-03). */
+    cancelarDecision() {
+      return mutar((d) => { d.ui.decision = null; d.ui.pantalla = "pin"; return { ok: true }; });
+    },
+
     /** *Empezar uno nuevo*: el pedido interrumpido pasa a *En espera* (F-03). */
     empezarNuevo() {
       return mutar((d) => {
@@ -734,9 +739,9 @@ const acciones = {
     },
 
     /** Descartar un pedido en espera (obligatorio resolverlos al cerrar la caja, F-14). */
-    descartarEnEspera(pedidoId, { motivo } = {}) {
+    descartarEnEspera(pedidoId, { motivo, personaId } = {}) {
       return mutar((d) => {
-        const op = requerirOperador(d);
+        const op = personaId ?? requerirOperador(d); // F-13: desde el cierre puede ser quien cierra
         const p = C.pedido(d, pedidoId);
         if (!p || p.estado !== "en_espera") rechazar("pedido_no_disponible");
         if (!motivo) rechazar("falta_motivo");

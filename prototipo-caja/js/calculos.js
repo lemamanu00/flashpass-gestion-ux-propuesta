@@ -443,8 +443,10 @@ export function segundosParaBloqueo(s) {
   const p = pedidoActual(s);
   if (p && p.pagos.some((x) => x.estado === "pendiente")) return null;       // R-13
   if (ui.pantalla === "esperando") return null;                                // R-13
-  if (ui.panel === "caja" || ui.panel === "stock" || ui.panel === "historial") return s.config.bloqueoConPedidoSeg;
-  return p && p.items.length ? s.config.bloqueoConPedidoSeg : s.config.bloqueoSinPedidoSeg;
+  const conPedido = s.sim?.tiemposDemo ? 10 : s.config.bloqueoConPedidoSeg;
+  const sinPedido = s.sim?.tiemposDemo ? 5 : s.config.bloqueoSinPedidoSeg;
+  if (ui.panel === "caja" || ui.panel === "stock" || ui.panel === "historial") return conPedido;
+  return p && p.items.length ? conPedido : sinPedido;
 }
 
 export const ultimaFichada = (s, personaId) => [...s.fichadas].reverse().find((f) => f.personaId === personaId);

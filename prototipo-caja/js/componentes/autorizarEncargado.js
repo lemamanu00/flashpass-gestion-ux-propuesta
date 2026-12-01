@@ -14,6 +14,10 @@ import { tecladoNumerico } from "./tecladoNumerico.js";
 import { cuentaRegresiva } from "../formato.js";
 
 export function autorizarEncargado({ store, titulo = "Autorizar con PIN de encargado", detalle } = {}) {
+  // Si quien opera ya es encargado, autoriza directo (queda registrado igual: R-19).
+  const e = store.get();
+  const op = e.operadorId && e.personas.find((x) => x.id === e.operadorId);
+  if (op && op.activa && op.rol === "encargado") return Promise.resolve({ id: op.id, nombre: op.nombre });
   return new Promise((resolver) => {
     let resuelto = false;
     let timer;
