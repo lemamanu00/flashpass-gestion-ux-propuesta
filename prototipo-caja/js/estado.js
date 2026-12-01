@@ -205,7 +205,7 @@ function cerrarArmandoPrevio(d, p) {
   const previo = p.items.find((i) => !i.cerrado);
   if (!previo) return;
   const r = C.puedeCerrarItem(d, previo);
-  if (!r.ok) rechazar("item_incompleto", { texto: r.motivo, grupoId: r.grupoId, itemId: previo.id });
+  if (!r.ok) { d.ui.itemEnArmadoId = null; return; } // R-21: un ítem incompleto nunca bloquea; queda marcado en el ticket
   previo.cerrado = true;
   d.ui.itemEnArmadoId = null;
 }
