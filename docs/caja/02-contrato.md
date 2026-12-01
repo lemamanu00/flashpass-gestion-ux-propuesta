@@ -22,6 +22,7 @@ interface Producto {
   gruposModificadores: ID[];   // orden = orden de pasos en el armado. Vacío = producto simple (F-04, R-10)
   insumoId?: ID;               // si el producto en sí consume un insumo con stock (ej. el vaso descartable)
   receta?: ConsumoReceta[];    // lo que descuenta de stock al venderse
+  imagen?: string;             // URL de la foto cuadrada (R-23)
   activo: boolean;
 }
 
@@ -48,13 +49,14 @@ interface OpcionModificador {
   precio: Money;               // recargo propio de la opción (0 en el piloto)
   insumoId?: ID;
   receta?: ConsumoReceta[];
+  imagen?: string;             // miniatura (toppings, bases) (R-23)
   activa: boolean;             // sabores de sorbet del mes: solo los activos se muestran
 }
 
 interface ConsumoReceta { insumoId: ID; cantidad: number; unidad: Unidad; porProductoId?: ID; } // ej. 220 g de yogur para el mediano
 type Unidad = "u" | "g" | "kg" | "ml" | "l";
 
-interface Categoria { id: ID; nombre: string; orden: number; }
+interface Categoria { id: ID; nombre: string; orden: number; imagen?: string; }
 ```
 
 **Configuración del piloto (ejemplo):**
@@ -168,6 +170,7 @@ interface ItemVista {
   titulo: string;              // "Vaso mediano · Mixto (yogur + Mango)"
   detalle: string[];           // ["Granola ×2", "Banana", "Coco +$ 1.200"]
   precio: Money;
+  imagen?: string;             // miniatura en C-02 (R-23)
   sinStock?: boolean;          // tachado si se declara en vivo
   recienAgregado?: boolean;    // resaltar 1 s
 }
@@ -281,3 +284,7 @@ interface RegistroAuditoria {
 ## 5. Lo que el back office tiene que proveer (para después)
 
 Abm de productos, grupos de modificadores y sabores activos · reglas de facturación por medio · personas, roles y PIN · configuración de caja (tiempos, tolerancia, denominaciones) · mínimos de stock · revisión de **Novedades de stock** · corrección de fichadas y **reporte de horas** exportable · historial de cierres y auditoría.
+
+### Formato de imágenes (R-23)
+
+Cuadradas 1:1, mínimo 600×600 px, fondo transparente o liso oscuro, producto centrado ocupando ~80%, WebP o JPG hasta ~200 KB. El back office recorta a cuadrado y muestra la vista previa en la caja. En el prototipo, convención por nombre: `prototipo-caja/img/productos/<id>.webp`.

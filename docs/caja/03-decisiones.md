@@ -9,6 +9,7 @@ Registro de lo que se decidió y por qué. Si algo de la propuesta v1 ([docs/03-
 | **P2** · Cambio de cajero tocando el avatar | **PIN por pedido con bloqueo por inactividad** (F-02, F-03) | Todo el personal cobra y rota (uno cobra y se va a preparar). Hay que saber siempre quién opera, sin hacerlo engorroso. |
 | **P5** · Configurador con *sabor* (Natural, Frutilla…) | **Base** (Yogur / Sorbet / Mixto) + **sabor de sorbet** condicional + toppings 2/3/4 incluidos (F-04) | Es el menú real del local. |
 | **P6** · Búsqueda de cliente | **Fuera de alcance** | Fidelización y clientes los define el desarrollador. |
+| **P4** · Combos *Lo más pedido* y *Repetir último* | **Se quitan** (D-21) | Pedido de la persona: la columna izquierda queda solo para categorías. |
 | **P12** · Atajos de teclado como camino principal | **Secundarios** | La pantalla del cajero es táctil. Se mantienen para la compu con comandera, no se diseñan flujos alrededor de ellos. |
 | **C2** · *Tendría que haber* visible mientras se cuenta | **Arqueo ciego** (F-13, R-15) | Pedido explícito: el esperado se revela después de declarar. |
 | Una sola pantalla | **Dos pantallas**: cajero táctil + cliente solo muestra (§4) | Hardware del local. |
@@ -36,3 +37,11 @@ Registro de lo que se decidió y por qué. Si algo de la propuesta v1 ([docs/03-
 | D-17 | Cualquiera del personal declara faltantes y corrige cantidades; se aplica al instante y queda auditado | Requiere encargado | Velocidad; el control está en la auditoría. |
 | D-18 | Con stock del sistema en 0 se puede vender, **verificando al agregar** | Bloquear / avisar al cobrar | Evitar devoluciones y enojo del cliente: se resuelve antes de cobrar y preparar. |
 | D-19 | Prototipo de la caja v2 en **HTML + JS con módulos ES, sin build**, reutilizando los tokens de la v1 | Next.js | Continuidad con la v1 (se abre sin instalar nada) y módulos separados para que los agentes no se pisen. |
+| D-20 | Columna izquierda = **categorías**; centro = productos y armado; *Vasos* elegido por defecto | Catálogo de productos a la izquierda y armado al centro | Un solo lugar de trabajo (el centro), botones más grandes, sin duplicar el paso de tamaño. Escala a cualquier gastronómico. Detectado en la revisión: con un vaso a medio armar, tocar una bebida mostraba “Elegí base” en la cabecera. |
+| D-21 | Sin categoría *Lo más pedido* (ni combos ni *Repetir último*) | Mantener P4 de la v1 | Decisión de la persona en la revisión. |
+| D-22 | Ítem incompleto no bloquea; se marca en el ticket y se completa antes de cobrar (R-21) | Bloquear el cambio de categoría | No frenar al cajero; el error se muestra donde está. |
+| D-23 | Total $ 0 → *Registrar sin cargo* en un toque, solo comanda (R-22) | Pasar por el cobro | Detectado en la revisión: el cobro en $ 0 pedía medio y mostraba vuelto. |
+| D-24 | Si opera un encargado, no se le pide su propio PIN para autorizar (R-01) | Pedir siempre | Detectado en la revisión: Lucía tenía que autorizarse a sí misma. |
+| D-25 | *Cancelar* al encontrar el pedido de otro tras el PIN (F-03) y *Descartar todos* con un motivo al cerrar (F-14) | — | Detectados en la revisión. |
+| D-26 | El prototipo tiene un interruptor de *tiempos de demo* (5 s / 10 s) en el panel F2 | — | Solo para presentar; no es parte del producto. |
+| D-27 | **Fotos de productos** en grilla, toppings, bases y pantalla del cliente; recuadro neutro si falta (R-23) | Solo texto | Pedido de la persona: reconocer visualmente evita errores del cajero y del cliente. |

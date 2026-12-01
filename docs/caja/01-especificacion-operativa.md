@@ -23,7 +23,7 @@ Paquete **Caja física del local**: todo lo que pasa en el mostrador, desde que 
 | **Personal** | Fichar, vender, cobrar, tomar pedidos de otro, poner en espera, ver stock, declarar faltantes y correcciones de stock, vender con stock del sistema en 0 (con aviso), abrir la caja, hacer arqueo y cierre **si no hay diferencia**. |
 | **Encargado** | Todo lo anterior y además **autoriza**: retiros, anulaciones y devoluciones, descuentos y consumo de personal, reimpresión de factura, cierre con diferencia fuera de tolerancia, corrección de fichadas, apertura de cajón sin venta. |
 
-**R-01 · Autorización en el lugar.** Cuando una acción requiere encargado, no se cambia de usuario: aparece *“Autorizar con PIN de encargado”* dentro del mismo flujo. Quedan registrados **quien pidió** y **quien autorizó**.
+**R-01 · Autorización en el lugar.** Cuando una acción requiere encargado, no se cambia de usuario: aparece *“Autorizar con PIN de encargado”* dentro del mismo flujo. Quedan registrados **quien pidió** y **quien autorizó**. Si quien opera **ya es encargado**, no se le pide PIN otra vez: queda registrado como quien pidió y autorizó.
 
 ---
 
@@ -34,7 +34,7 @@ Paquete **Caja física del local**: todo lo que pasa en el mostrador, desde que 
 | ID | Pantalla | Se llega desde |
 |---|---|---|
 | S-01 | **Inicio / PIN** (pantalla de bloqueo) | Arranque, después de cada cobro, inactividad, botón *Bloquear* |
-| S-02 | **Venta**: cabecera + catálogo + armado + ticket | PIN válido con caja abierta |
+| S-02 | **Venta**: cabecera + categorías (izquierda) + productos y armado (centro) + ticket (derecha) | PIN válido con caja abierta |
 | S-03 | **Cobro** (reemplaza la columna de armado; el ticket sigue visible) | *Cobrar* en S-02 |
 | S-04 | **Esperando pago** (QR / Point / transferencia) | S-03 con medio electrónico |
 | S-05 | **Confirmación** (aviso corto, vuelve solo a S-01) | Pago confirmado |
@@ -111,12 +111,24 @@ Configurable en el back office: **“PIN por inactividad”** (por defecto) o **
 - **Aviso previo:** en los últimos 3 s aparece una barra que se achica en la cabecera. Cualquier toque reinicia el contador.
 - **Al volver con un pedido interrumpido:**
   - **Misma persona** → sigue exactamente donde estaba.
-  - **Otra persona** → *“Pedido #48 de Sofía (2 ítems · $ 10.900)”* con dos botones: **Tomar pedido** (queda registrado el traspaso) o **Empezar uno nuevo** (el #48 pasa a *En espera*).
+  - **Otra persona** → *“Pedido #48 de Sofía (2 ítems · $ 10.900)”* con tres opciones: **Tomar pedido** (queda registrado el traspaso), **Empezar uno nuevo** (el #48 pasa a *En espera*) o **Cancelar** (vuelve a S-01 sin cambios, para quien ingresó su PIN por error).
 - En modo **“PIN en cada venta”** la caja vuelve a S-01 después de cada cobro, sin esperar.
 
 ### F-04 · Armado de un vaso (producto con modificadores)
 
-El armado ocurre en la **columna central**; el ticket (derecha) y la pantalla del cliente se actualizan **desde el primer toque**.
+**Disposición de la venta (S-02).**
+
+| Columna | Contenido |
+|---|---|
+| **Izquierda · Categorías** | Vasos · Bebidas · las que se configuren. Botones grandes apilados. Columna angosta. |
+| **Centro · Productos y armado** | Según la categoría: **Vasos** abre directamente el armado (tamaño → base → toppings → nota). **Bebidas** y demás productos simples muestran su grilla; cada toque suma al ticket y la grilla queda abierta. |
+| **Derecha · Ticket** | Sin cambios (F-06). |
+
+- **R-23 · Fotos de productos.** Grilla de productos: tarjeta con **foto cuadrada arriba** y nombre y precio abajo. Toppings y bases: **miniatura de 56 px** a la izquierda del nombre (la grilla no crece). Categorías: ícono o foto chica. Sin foto → recuadro neutro del mismo tamaño con el ícono de la categoría (la grilla no se desarma). La pantalla del cliente muestra la miniatura junto a cada ítem (C-02). Comanda y tickets, sin fotos.
+- **Cada pedido nuevo arranca con *Vasos* elegido**: la venta más común empieza sin tocar la categoría.
+- La columna central también es donde aparece el cobro (S-03).
+
+El ticket (derecha) y la pantalla del cliente se actualizan **desde el primer toque**.
 
 ```
 Tocar tamaño (Chico / Mediano / Grande)
@@ -140,7 +152,8 @@ Tocar tamaño (Chico / Mediano / Grande)
 - **R-08 · Orden de los incluidos.** Los toppings incluidos se asignan en el orden en que se eligieron; los siguientes son extra. Si se saca uno incluido, el primer extra pasa a incluido y el precio se recalcula en vivo.
 - **R-09 · Los extras se anuncian antes de cobrarse** (principio 3 de la v1): el contador avisa el precio del próximo antes de tocarlo.
 - **R-10 · Producto simple** (bebidas, etc.): un toque y entra directo al ticket. Tocar de nuevo suma cantidad.
-- **R-11 · Combos “Lo más pedido”** y **“Repetir último”** de la v1 (P4) se mantienen: entran al ticket armados en un toque.
+- **R-11 · Sin combos.** *Lo más pedido* y *Repetir último* (P4 de la v1) **se quitan** (D-21).
+- **R-21 · Ítem incompleto.** Cambiar de categoría o tocar otro producto **nunca se bloquea**. Si el ítem abierto no cumple un grupo obligatorio (p. ej. falta la base), queda en el ticket marcado en ámbar *“Falta elegir base”*; tocarlo lo reabre en el centro en el paso que falta. Mientras haya ítems incompletos, el botón de cobro dice **“Completá el vaso chico”** y lleva a completarlo. El aviso va en el ítem, nunca en la cabecera.
 
 ### F-05 · Insumo con stock del sistema en 0 (venta con verificación)
 
@@ -206,7 +219,7 @@ S-03 reemplaza la columna central. El ticket sigue visible a la derecha con *←
 
 **Comanda** (para quien prepara): número de pedido **grande**, hora, quién tomó el pedido, y por ítem: tamaño, base/sabor, **un topping por renglón con casilla para tildar** (dobles como `Granola ×2`), extras marcados, nota destacada.
 
-**Comprobante / ticket del cliente**: datos del local, ítems con precio, total, medio de pago, **número de pedido** (para retirar).
+**Comprobante / ticket del cliente**: datos del local, ítems con precio, total, medio de pago (en efectivo: *Pagó con $ X · Vuelto $ Y*), **número de pedido** (para retirar).
 
 - **R-14 · La fila no se frena nunca.**
   - **ARCA no responde** → la comanda se imprime igual, el comprobante sale como *“Factura pendiente · se reintenta sola”* y queda en la cola de reintentos (indicador en la cabecera y en Historial).
@@ -249,7 +262,7 @@ Sin cerrar la caja: *Caja → Arqueo*. Mismo conteo ciego que el cierre (F-13). 
 - *Poner en espera* desde el ticket (p. ej. “fue a buscar plata”). El pedido queda con número y nombre de quien lo tomó; la venta arranca vacía para el siguiente.
 - Chip *En espera (n)* en la cabecera → S-09: lista con número, hace cuánto, total. Tocar → retoma (si es de otra persona, queda registrado el traspaso).
 - La pantalla del cliente vuelve a C-01 al poner en espera.
-- Al cerrar la caja con pedidos en espera, se pide resolverlos (retomar o descartar con motivo).
+- Al cerrar la caja con pedidos en espera, se pide resolverlos: retomar o **descartar todos con un solo motivo**, a nombre de quien cierra.
 
 ### F-15 · Historial del turno (S-08)
 
@@ -266,7 +279,8 @@ Sin cerrar la caja: *Caja → Arqueo*. Mismo conteo ciego que el cierre (F-13). 
 ### F-17 · Descuentos y consumo del personal
 
 - En el ticket: *Descuento* (porcentaje o monto) o *Consumo del personal* (marca la venta como tal, se puede configurar precio especial).
-- Siempre con **motivo** y **PIN de encargado**. Se ve en el resumen de cierre separado de las ventas.
+- Siempre con **motivo** y **PIN de encargado** (R-01: si opera un encargado, no se le pide). Se ve en el resumen de cierre separado de las ventas.
+- **R-22 · Pedido sin cargo.** Si el total queda en **$ 0** (descuento 100% o consumo del personal sin precio), el botón de la venta dice **“Registrar sin cargo”** y completa en **un toque**: no pasa por el cobro, no hay medio de pago, no se factura ni hay vuelto. Se imprime **solo la comanda** con la leyenda *“Sin cargo · Consumo del personal”* (o *Descuento 100%*) y quién autorizó. Si el consumo del personal tiene precio mayor a $ 0, se cobra normal.
 
 ### F-18 · Abrir cajón sin venta
 
@@ -340,6 +354,8 @@ Motivos de un toque: *Consumo mayor al calculado* · *Derrame / rotura* · *Venc
 | R-17 | Correcciones de stock inmediatas y auditadas. |
 | R-19 | **Todo queda auditado**: cada acción guarda quién (PIN), cuándo y, si corresponde, quién autorizó y por qué. |
 | R-20 | Controles ≥ 48 px, acción principal 64 px, sin `<select>` nativos ni teclado del sistema: teclados propios en pantalla. |
+| R-21 | Un ítem incompleto nunca bloquea: se marca en el ticket y se completa antes de cobrar. |
+| R-22 | Total $ 0: “Registrar sin cargo” en un toque, sin cobro ni factura. |
 
 ---
 
@@ -348,8 +364,7 @@ Motivos de un toque: *Consumo mayor al calculado* · *Derrame / rotura* · *Venc
 | Caso | v1 (prototipo previo) | Objetivo v2 |
 |---|---|---|
 | Vaso mediano yogur, 3 toppings, QR | 6 toques | **PIN (4) + 6** si la caja estaba bloqueada; **6** si no |
-| Combo más pedido, QR | 2 | **2** (+ PIN si bloqueada) |
-| Agua mineral, efectivo con billete | 4 | **4** |
+| Agua mineral, efectivo con billete | 4 | **5** (se suma tocar *Bebidas*; los vasos, la venta más común, no pagan ese toque) |
 | Cierre de caja ciego | — | < 2 min con 10 denominaciones |
 
 Los 4 dígitos del PIN no se cuentan como fricción de diseño sino como **control**: el objetivo es que se tipeen en < 2 s (teclado fijo, validación al cuarto dígito).
