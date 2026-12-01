@@ -228,6 +228,7 @@ export function abrirHistorial(ctx, onCerrar) {
     const impPend = impresionesDe(e, p.id).filter((i) => i.estado === "pendiente").length;
     const dev = e.devoluciones.some((x) => x.pedidoId === p.id);
     const anulada = p.estado === "anulado";
+    const nc = e.notasCredito.find((x) => x.pedidoId === p.id);
     const sel = abierto === p.id;
     return h("li", { class: `pn-venta${sel ? " abierta" : ""}${anulada ? " anulada" : ""}` },
       h("button", { type: "button", class: "pn-venta-fila", "aria-expanded": String(sel), onClick: () => { abierto = sel ? null : p.id; render(); } },
@@ -236,7 +237,9 @@ export function abrirHistorial(ctx, onCerrar) {
         h("span", { class: "pn-quien" }, formato.primerNombre(personaNombre(e, p.tomadoPor))),
         h("span", { class: "pn-medio" }, mediosDe(p)),
         h("strong", { class: "pn-monto" }, dinero(store.sel.totalPedido(p))),
-        h("span", { class: "pn-estados" }, anulada ? h("span", { class: "pn-estado anulada" }, "Anulada") : dev && h("span", { class: "pn-estado" }, "Devolución parcial"), chipFactura(p),
+        h("span", { class: "pn-estados" }, anulada
+            ? h("span", { class: "pn-estado anulada" }, nc ? `Anulada · NC ${nc.numero}` : "Anulada")
+            : [dev && h("span", { class: "pn-estado" }, "Devolución parcial"), chipFactura(p)],
           impPend > 0 && h("span", { class: "pn-estado pendiente" }, icono("printer"), "Sin imprimir"))),
       sel && h("div", { class: "pn-acciones" },
         boton({ texto: "Reimprimir comanda", icono: "printer", onClick: () => reimprimirComanda(p) }),

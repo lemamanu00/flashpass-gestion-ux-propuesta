@@ -82,6 +82,11 @@ export function montarTicket(contenedor, ctx) {
     const pagado = cobrando ? store.sel.pagado(p) : 0; // en la confirmación el ticket muestra el total y listo
     const falta = store.sel.faltante(p);
     const items = p.items;
+    // efectivo: "Pagó con $ X · Vuelto $ Y" (en el cobro con lo que se tipea; después, con lo registrado)
+    const cobroEf = e.ui.pantalla === "cobro" && e.cobro?.medio === "efectivo" && e.cobro.recibido >= falta && falta > 0
+      ? { recibido: e.cobro.recibido, vuelto: e.cobro.recibido - falta } : null;
+    const pagoEf = e.ui.pantalla === "confirmacion" ? p.pagos.find((x) => x.medio === "efectivo" && x.estado === "aprobado") : null;
+    const pagoEfectivo = cobroEf ?? (pagoEf?.recibido != null ? pagoEf : null);
 
     const cabeza = h("header", { class: "tc-cab" },
       h("div", { class: "tc-titulo" }, h("h2", {}, `Pedido #${p.numero}`),
@@ -104,6 +109,7 @@ export function montarTicket(contenedor, ctx) {
         h("span", {}, desc.tipo === "consumo_personal" ? `Consumo del personal ${desc.valor}%` : desc.tipo === "porcentaje" ? `Descuento ${desc.valor}%` : "Descuento", h("small", { class: "muted" }, ` · ${desc.motivo}`)),
         h("span", { class: "tc-desc-monto" }, `-${dinero(t.descuento)}`),
         editable && h("button", { type: "button", class: "btn ghost tc-quitar", "aria-label": "Quitar descuento", onClick: () => A.pedido.quitarDescuento() }, icono("x"))),
+      pagoEfectivo && filaTotal(`Pagó con ${dinero(pagoEfectivo.recibido)}`, `Vuelto ${dinero(pagoEfectivo.vuelto)}`, "ok"),
       pagado > 0 && filaTotal("Pagado", dinero(pagado), "ok"),
       h("div", { class: "tc-total", "aria-live": "polite" }, h("span", {}, pagado > 0 ? "Faltan" : "Total"), h("strong", {}, dinero(pagado > 0 ? falta : t.total))),
       editable && boton({ texto: `Cobrar ${dinero(t.total)}`, variante: "primario", grande: true, deshabilitado: !items.length, onClick: cobrar }),

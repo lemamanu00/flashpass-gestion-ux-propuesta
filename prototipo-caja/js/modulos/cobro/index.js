@@ -8,7 +8,8 @@ import { montarTicket } from "./ticket.js";
 import { montarPantallas } from "./pantallas.js";
 import { abrirEspera, abrirHistorial, abrirCajon } from "./paneles.js";
 
-const TIEMPO_PAGO_SIMULADO_MS = 3000; // QR y Point se confirman solos (D-09)
+const TIEMPO_PAGO_MIN_MS = 3000; // QR y Point se confirman solos entre 3 y 6 s (D-09)
+const TIEMPO_PAGO_MAX_MS = 6000;
 const TIEMPO_VUELTA_MS = 5000;        // como C-04: la caja vuelve sola (F-09)
 
 export function montar(contenedor, ctx) {
@@ -59,7 +60,7 @@ export function montar(contenedor, ctx) {
     timerPago = setTimeout(() => {
       const r = A.pago.aprobarPendiente();
       if (!r.ok && r.motivo === "rechazado") aviso(`${r.texto} · elegí otro medio o probá de nuevo`, { nivel: "bad", duracion: 6000 });
-    }, TIEMPO_PAGO_SIMULADO_MS);
+    }, TIEMPO_PAGO_MIN_MS + Math.random() * (TIEMPO_PAGO_MAX_MS - TIEMPO_PAGO_MIN_MS));
   }
 
   function textoAviso(e, p) {

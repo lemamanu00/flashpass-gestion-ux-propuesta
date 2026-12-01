@@ -11,7 +11,7 @@ export function montarPantallas(contenedor, ctx) {
   const { h, boton, icono, aviso, tecladoNumerico } = ctx.componentes;
   const { dinero } = formato;
   const A = store.acciones;
-  const local = { dividir: false, parte: null, cuitPendiente: null, reemplazar: false, previa: false, ventaId: null };
+  const local = { rechazoOculto: -1, dividir: false, parte: null, cuitPendiente: null, reemplazar: false, previa: false, ventaId: null };
   let teclados = [];
 
   const interruptor = (texto, activo, onClick, sub) =>
@@ -35,7 +35,8 @@ export function montarPantallas(contenedor, ctx) {
     const parte = parteActual();
     const necesitaCuit = c.facturar && c.tipoFactura === "A" && !c.cuit;
     const ultimo = p.pagos.at(-1);
-    const rechazo = ultimo?.estado === "rechazado" && ultimo.medio === medio ? ultimo.motivoRechazo : null;
+    const rechazo = ultimo?.estado === "rechazado" && ultimo.medio === medio && local.rechazoOculto !== p.pagos.length ? ultimo.motivoRechazo : null;
+    const ocultarRechazo = () => { local.rechazoOculto = p.pagos.length; };
 
     // botón principal
     const recibido = c.recibido ?? parte;
@@ -64,7 +65,7 @@ export function montarPantallas(contenedor, ctx) {
     const medios = h("div", { class: "co-medios", role: "group", "aria-label": "Medio de pago" },
       ...MEDIOS.map((m) => {
         const off = store.sel.medioDeshabilitado(m);
-        return h("button", { type: "button", class: "co-medio", "aria-pressed": String(m === medio), disabled: off, onClick: () => { local.reemplazar = false; A.pago.elegirMedio(m); } },
+        return h("button", { type: "button", class: "co-medio", "aria-pressed": String(m === medio), disabled: off, onClick: () => { local.reemplazar = false; ocultarRechazo(); A.pago.elegirMedio(m); } },
           h("span", {}, MEDIO_CORTO[m]), off && h("small", {}, "Sin conexión"));
       }));
     const point = (medio === "debito" || medio === "credito") && h("div", { class: "co-bloque" },
@@ -75,7 +76,7 @@ export function montarPantallas(contenedor, ctx) {
       h("p", { class: "co-etq" }, "Factura"),
       interruptor("Facturar", c.facturar, () => A.pago.setFacturar(!c.facturar)),
       c.facturar && interruptor("Factura A", c.tipoFactura === "A", () => { local.cuitPendiente = null; A.pago.setFacturaA(c.tipoFactura !== "A"); }, c.cuit ? `${formato.cuit(c.cuit)} · ${c.razonSocial ?? ""}` : "Pide CUIT"));
-    const dividir = pagado === 0 && interruptor("Dividir pago", local.dividir, () => { local.dividir = !local.dividir; local.parte = null; A.pago.setRecibido(0); render(); }, "Cobrar una parte con cada medio");
+    const dividir = pagado === 0 && interruptor("Dividir pago", local.dividir, () => { ocultarRechazo(); local.dividir = !local.dividir; local.parte = null; A.pago.setRecibido(0); render(); }, "Cobrar una parte con cada medio");
 
     // columna derecha
     let derecha;
@@ -158,7 +159,7 @@ export function montarPantallas(contenedor, ctx) {
         h("strong", { class: "es-monto" }, dinero(pend.monto)),
         h("p", { class: "es-estado", role: "status" }, titulo),
         transf && h("div", { class: "es-alias" }, h("span", { class: "muted" }, "Alias"), h("strong", {}, e.alias.alias), h("span", { class: "muted" }, `CVU ${e.alias.cvu}`)),
-        !transf && h("p", { class: "muted" }, "Se confirma sola al llegar el pago (simulación: unos segundos)."),
+        !transf && h("p", { class: "muted" }, "Se confirma sola al llegar el pago (simulación: 3 a 6 s)."),
         transf && boton({ texto: `Recibida · ${dinero(pend.monto)}`, variante: "primario", grande: true, icono: "check", onClick: () => A.pago.aprobarPendiente() })),
       h("footer", { class: "co-pie es-pie" },
         boton({ texto: "Cambiar medio de pago", onClick: () => A.pago.cancelarPendiente() }),
