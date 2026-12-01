@@ -83,7 +83,8 @@ export function montar(contenedor, ctx) {
       h("div", { class: "pin-decision" },
         h("div", { class: "pin-marca" }, h("span", { class: "brand-mark" }, "F"), h("span", {}, `Hola, ${F.primerNombre(op?.nombre)}`)),
         bloqueInterrumpido, bloqueEspera,
-        interrumpido && espera.length > 0 && h("p", { class: "muted pin-nota" }, "Si empezás uno nuevo, retomás los otros desde En espera.")));
+        interrumpido && espera.length > 0 && h("p", { class: "muted pin-nota" }, "Si empezás uno nuevo, retomás los otros desde En espera."),
+        boton({ texto: "Cancelar", variante: "fantasma", onClick: () => A.sesion.cancelarDecision() })));
   }
 
   // ---------------------------------------------------------------- repintado sólo cuando cambia algo que se ve
