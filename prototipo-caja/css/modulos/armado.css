@@ -12,7 +12,11 @@
 .cat-nombre { font-size: 15px; }
 
 /* ---------- Grilla de productos: tarjeta con foto cuadrada arriba (R-23) ---------- */
-.grilla-prod { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); }
+.grilla-prod { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-4); }
+.grilla-prod.tamanos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grilla-prod .opc.tarjeta { padding: var(--s-3); gap: var(--s-3); }
+.grilla-prod .opc-nombre { font-size: 18px; }
+.grilla-prod .opc-detalle { font-size: 16px; }
 .opc.tarjeta { align-items: stretch; justify-content: flex-start; gap: var(--s-2); min-height: 0; padding: var(--s-2); }
 .opc.tarjeta .opc-texto { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--s-2) var(--s-1); }
 .opc-cuenta { position: absolute; top: var(--s-3); right: var(--s-3); min-width: 32px; padding: 2px 8px; border-radius: 999px; background: var(--violet); color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
