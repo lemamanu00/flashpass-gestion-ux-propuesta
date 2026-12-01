@@ -19,7 +19,7 @@ export function billetesRapidos(total, cuantos = 3) {
 /** Texto de los medios con los que se pagó una venta: "Efectivo" · "Débito + Efectivo". */
 export function mediosDe(p) {
   const medios = [...new Set(p.pagos.filter((x) => x.estado === "aprobado").map((x) => x.medio))];
-  return medios.map((m) => MEDIO_TEXTO[m]).join(" + ") || "—";
+  return medios.map((m) => MEDIO_TEXTO[m]).join(" + ") || (p.sinCargo ? "Sin cargo" : "—");
 }
 
 export function textoFactura(p) {

@@ -34,6 +34,8 @@ export function comanda(ctx, e, p) {
     h("div", { class: "pp-titulo" }, "COMANDA"),
     h("div", { class: "pp-numero" }, `#${p.numero}`),
     fila(h, hora(p.cobradoEn ?? p.creadoEn), `Tomó: ${ctx.formato.primerNombre(personaNombre(e, p.tomadoPor))}`),
+    p.sinCargo && h("div", { class: "pp-aviso" }, `Sin cargo · ${p.sinCargo.leyenda}`),
+    p.sinCargo && h("div", { class: "pp-chico pp-centro" }, `Autorizó: ${ctx.formato.primerNombre(personaNombre(e, p.sinCargo.autorizadoPor))}`),
     sep(h),
     ...p.items.map((it) => {
       const v = ctx.store.sel.vistaItem(it);
