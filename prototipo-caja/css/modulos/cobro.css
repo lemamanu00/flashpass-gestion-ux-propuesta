@@ -24,6 +24,8 @@ button.tc-cuerpo { min-height: var(--touch); }
 .tc-marca .icon { width: 14px; height: 14px; }
 .tc-marca.ok { background: var(--ok-soft); color: var(--ok); }
 .tc-marca.info { background: var(--violet-soft); color: var(--violet-200); }
+.tc-marca.warn { background: var(--warn-soft); color: var(--warn); }
+.tc-linea.incompleta { border-left: 3px solid var(--warn); background: var(--warn-soft); }
 .tc-marca.bad { background: var(--bad-soft); color: var(--bad); }
 .tc-linea.sin-stock .tc-nombre { text-decoration: line-through; text-decoration-color: var(--bad); }
 .tc-qty { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--s-1); border: 1px solid var(--line); border-radius: var(--r-md); }
