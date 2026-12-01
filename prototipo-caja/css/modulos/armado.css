@@ -1,1 +1,91 @@
 /* T2 · Catálogo y armado. Solo tokens de ../base.css / v1. Dueño: T2. */
+
+/* ---------- Catálogo ---------- */
+.catalogo { display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-4); }
+.cat-bloque { display: flex; flex-direction: column; gap: var(--s-3); }
+.cat-titulo { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cat-lista { display: flex; flex-direction: column; gap: var(--s-2); }
+.cat-tabs { display: flex; gap: var(--s-2); }
+.cat-tab { flex: 1; height: var(--touch); border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); font-weight: 500; color: var(--muted); }
+.cat-tab.sel { background: var(--violet-soft); border-color: var(--violet-200); color: var(--fg); }
+.cat-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+
+.combo {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); width: 100%; min-height: var(--touch); padding: var(--s-3) var(--s-4);
+  text-align: left; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); transition: background .15s var(--ease), transform .1s;
+}
+.combo:active:not(:disabled) { background: var(--card-3); transform: scale(.98); }
+.combo:disabled { opacity: .5; }
+.combo-cab { display: flex; justify-content: space-between; gap: var(--s-3); width: 100%; }
+.combo-precio { color: var(--violet-200); font-weight: 600; }
+.combo.repetir { flex-direction: column; background: transparent; border-style: dashed; }
+
+/* ---------- Opciones (tamaño, base, sabor, toppings, productos) ---------- */
+.opc {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px;
+  min-height: var(--touch-lg); padding: var(--s-2) var(--s-4); text-align: left;
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card);
+  transition: background .15s var(--ease), border-color .15s var(--ease), transform .1s;
+}
+.opc:active:not(:disabled) { background: var(--card-3); transform: scale(.98); }
+.opc.sel { background: var(--violet-soft); border-color: var(--violet-200); }
+.opc-nombre { font-weight: 600; font-size: 15px; line-height: 1.2; }
+.opc-detalle { font-size: 13px; color: var(--muted); }
+.opc-aviso { font-size: 12px; font-weight: 500; color: var(--muted); }
+.opc-aviso.warn { color: var(--warn); }
+.opc-aviso.bad { color: var(--bad); }
+.opc.agotada, .combo.agotada { opacity: .55; }
+.opc.agotada .opc-nombre, .combo.agotada strong { text-decoration: line-through; }
+.opc:disabled:not(.agotada) { opacity: .55; }
+.span-todo { grid-column: 1 / -1; }
+
+/* F-05: botón expandido "El sistema marca 0" */
+.verif { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); border: 1px solid var(--warn); background: var(--warn-soft); }
+.verif-texto { margin: 0; font-size: 14px; }
+.verif-texto strong { color: var(--warn); }
+.verif-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+
+/* ---------- Armado ---------- */
+.armado-vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); min-height: 100%; padding: var(--s-6); text-align: center; }
+.armado-vacio strong { font-size: 20px; }
+.armado-vacio .muted { max-width: 360px; }
+.armado { display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-5); min-height: 100%; }
+.armado-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-4); }
+.armado-cab h2 { font-size: 24px; font-weight: 600; }
+.armado-estado { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--violet-200); }
+.armado-precio { font-size: 24px; }
+.verificado { display: flex; align-items: center; gap: var(--s-2); margin: calc(var(--s-3) * -1) 0 0; font-size: 13px; color: var(--ok); }
+.verificado .icon { width: 16px; height: 16px; }
+
+.grupo { display: flex; flex-direction: column; gap: var(--s-3); }
+.grupo-cab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.grupo-titulo { display: flex; align-items: baseline; gap: var(--s-3); font-size: 15px; font-weight: 600; }
+.grupo-req { font-size: 12px; font-weight: 500; color: var(--warn); }
+.grupo-req.neutro { color: var(--muted); }
+.grupo-vacio { margin: 0; padding: var(--s-4); border-radius: var(--r-md); border: 1px dashed var(--line-strong); color: var(--muted); }
+.grilla { display: grid; gap: var(--s-2); }
+.grilla.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grilla.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.contador { font-size: 14px; font-weight: 600; color: var(--violet-200); }
+.contador.completo { color: var(--warn); }
+
+/* Topping elegido: − n + ; los extras con borde punteado (R-08, R-09) */
+.opc.elegido { gap: var(--s-2); padding-bottom: var(--s-3); }
+.opc.elegido.extra { border-style: dashed; }
+.extra-marca { align-self: flex-start; padding: 1px 8px; border-radius: 999px; border: 1px dashed var(--warn); font-size: 12px; font-weight: 500; color: var(--warn); }
+.stepper { display: grid; grid-template-columns: var(--touch) 1fr var(--touch); align-items: center; width: 100%; }
+.paso { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--r-sm); background: var(--card-3); }
+.paso:disabled { opacity: .35; }
+.paso-n { text-align: center; font-size: 20px; }
+
+/* Nota */
+.notas { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.chip-nota { min-height: var(--touch); padding: 0 var(--s-4); border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 14px; color: var(--muted); }
+.chip-nota.sel { background: var(--violet-soft); border-color: var(--violet-200); color: var(--fg); }
+
+/* Listo */
+.armado-pie { position: sticky; bottom: 0; margin-top: auto; padding: var(--s-3) 0 var(--s-1); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.armado > * { flex-shrink: 0; }
+.catalogo > *, .cat-bloque > * { flex-shrink: 0; }
+.grupo > *, .opc > * { flex-shrink: 0; }
