@@ -54,6 +54,10 @@ Leela en orden. Cada documento se apoya en el anterior.
 | 05 | [Flujos y métricas](docs/05-flujos-y-metricas.md) | Toques por venta antes y después, y cómo medir si la propuesta funciona |
 | 06 | [Ejercicio para el equipo](docs/06-ejercicio-para-el-equipo.md) | Guía para que producto llegue a la solución por su cuenta, con las respuestas escondidas |
 
+## Paquete v2 · Caja física del local (doble pantalla)
+
+Especificación operativa, contrato de datos y decisiones de la caja con pantalla del cliente, PIN por pedido, arqueo ciego, fichado y stock en vivo: **[docs/caja/](docs/caja/README.md)**. Se construye con agentes de Orca siguiendo [AGENTS.md](AGENTS.md) y [orca/](orca/README.md). Donde contradice a la v1, gana la v2.
+
 ## Resumen en 30 segundos
 
 El producto ya resuelve lo difícil: la venta baja stock por receta, factura en ARCA, concilia Mercado Pago y genera el asiento contable sin que nadie cargue nada. **La interfaz no lo aprovecha**: el mostrador se ve y se usa como una pantalla de administración.
