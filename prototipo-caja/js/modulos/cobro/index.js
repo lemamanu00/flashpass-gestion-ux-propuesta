@@ -8,7 +8,7 @@ import { montarTicket } from "./ticket.js";
 import { montarPantallas } from "./pantallas.js";
 import { abrirEspera, abrirHistorial, abrirCajon } from "./paneles.js";
 
-const TIEMPO_PAGO_MIN_MS = 3000; // QR y Point se confirman solos entre 3 y 6 s (D-09)
+const TIEMPO_PAGO_MIN_MS = 6000; // QR y Point se confirman solos a los 6 s (D-09)
 const TIEMPO_PAGO_MAX_MS = 6000;
 const TIEMPO_VUELTA_MS = 5000;        // como C-04: la caja vuelve sola (F-09)
 
