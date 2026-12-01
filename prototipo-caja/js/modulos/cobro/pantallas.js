@@ -25,6 +25,7 @@ export function montarPantallas(contenedor, ctx) {
   function cobro(e, p) {
     const c = e.cobro; if (!c) return null;
     const total = store.sel.totalPedido(p);
+    if (total === 0) return sinCargo(p);
     const pagado = store.sel.pagado(p);
     const falta = store.sel.faltante(p);
     const dividiendo = local.dividir || pagado > 0;
@@ -96,6 +97,20 @@ export function montarPantallas(contenedor, ctx) {
         h("div", { class: "co-izq" }, h("p", { class: "co-etq" }, "Medio de pago"), medios, point, facturar, dividir),
         h("div", { class: "co-der" }, derecha)),
       h("footer", { class: "co-pie" }, principal));
+  }
+
+  /** Total $ 0 (descuento 100% o consumo del personal sin cargo): sin medio, sin factura, sin vuelto. */
+  function sinCargo(p) {
+    const leyenda = p.descuento?.tipo === "consumo_personal" ? "Consumo del personal" : "Descuento 100%";
+    return h("div", { class: "co es" },
+      h("div", { class: "es-centro" }, icono("receipt", "es-icono"),
+        h("strong", { class: "es-monto" }, dinero(0)),
+        h("p", { class: "es-estado" }, `Sin cargo · ${leyenda}`),
+        h("p", { class: "muted" }, `Autorizó ${personaNombre(store.get(), p.descuento?.autorizadoPor)} · no se factura ni se cobra`),
+        boton({ texto: "Registrar sin cargo", variante: "primario", grande: true, icono: "check", onClick: () => {
+          const r = A.pago.registrarSinCargo();
+          if (!r.ok) aviso("No se pudo registrar", { nivel: "warn" });
+        } })));
   }
 
   function panelEfectivo(c, total) {
@@ -174,7 +189,7 @@ export function montarPantallas(contenedor, ctx) {
     const sinPapel = imps.some((i) => i.estado === "pendiente");
     const comprobante = imps.find((i) => i.tipo !== "comanda");
     const efectivo = p.pagos.find((x) => x.medio === "efectivo" && x.vuelto > 0);
-    const textoComprobante = p.facturacion.estado === "autorizada" ? `Factura ${p.facturacion.tipo} · ${p.facturacion.numeroComprobante}`
+    const textoComprobante = p.sinCargo ? `Sin cargo · ${p.sinCargo.leyenda}` : p.facturacion.estado === "autorizada" ? `Factura ${p.facturacion.tipo} · ${p.facturacion.numeroComprobante}`
       : p.facturacion.estado === "pendiente" ? "Factura pendiente · se reintenta sola" : "Ticket “No válido como factura”";
     const estadoImp = (i) => (i?.estado === "pendiente" ? "Sin imprimir" : "Impresa");
 
@@ -187,7 +202,7 @@ export function montarPantallas(contenedor, ctx) {
       efectivo && h("div", { class: "co-vuelto ok" }, h("small", {}, "Vuelto"), h("strong", {}, dinero(efectivo.vuelto))),
       h("section", { class: "cf-imp", "aria-label": "Impresión" },
         h("div", { class: "cf-imp-fila" }, icono("printer"), h("span", {}, "Comanda"), h("strong", { class: imps.find((i) => i.tipo === "comanda")?.estado === "pendiente" ? "pend" : "" }, estadoImp(imps.find((i) => i.tipo === "comanda")))),
-        h("div", { class: "cf-imp-fila" }, icono("receipt"), h("span", {}, textoComprobante), h("strong", { class: comprobante?.estado === "pendiente" ? "pend" : "" }, p.facturacion.estado === "pendiente" ? "En cola" : estadoImp(comprobante))),
+        !p.sinCargo && h("div", { class: "cf-imp-fila" }, icono("receipt"), h("span", {}, textoComprobante), h("strong", { class: comprobante?.estado === "pendiente" ? "pend" : "" }, p.facturacion.estado === "pendiente" ? "En cola" : estadoImp(comprobante))),
         sinPapel && h("div", { class: "co-rechazo cf-aviso", role: "alert" }, icono("alert"), h("span", {}, "La impresora no responde · la venta quedó registrada."),
           boton({ texto: "Reimprimir", onClick: () => { const r = A.impresion.imprimirPendientes(); aviso(r.ok ? "Impreso" : "Sigue sin papel · cargá papel y probá de nuevo", { nivel: r.ok ? "ok" : "warn" }); } })),
         h("button", { type: "button", class: "btn cf-ver", "aria-expanded": String(local.previa), onClick: () => { local.previa = !local.previa; render(); } },

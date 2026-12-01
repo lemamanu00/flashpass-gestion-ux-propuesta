@@ -112,7 +112,7 @@ export function montarTicket(contenedor, ctx) {
       pagoEfectivo && filaTotal(`Pagó con ${dinero(pagoEfectivo.recibido)}`, `Vuelto ${dinero(pagoEfectivo.vuelto)}`, "ok"),
       pagado > 0 && filaTotal("Pagado", dinero(pagado), "ok"),
       h("div", { class: "tc-total", "aria-live": "polite" }, h("span", {}, pagado > 0 ? "Faltan" : "Total"), h("strong", {}, dinero(pagado > 0 ? falta : t.total))),
-      editable && boton({ texto: `Cobrar ${dinero(t.total)}`, variante: "primario", grande: true, deshabilitado: !items.length, onClick: cobrar }),
+      editable && boton({ texto: t.total === 0 ? "Cobrar · sin cargo" : `Cobrar ${dinero(t.total)}`, variante: "primario", grande: true, deshabilitado: !items.length, onClick: cobrar }),
       e.ui.pantalla === "cobro" && pagado === 0 && boton({ texto: "Volver al pedido", icono: "left", onClick: () => A.pago.volverAlPedido() }));
 
     contenedor.replaceChildren(cabeza, lista, pie);
