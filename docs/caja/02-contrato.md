@@ -224,6 +224,7 @@ interface MovimientoEfectivo {
 }
 
 interface Arqueo {
+  id: ID;
   tipo: "parcial" | "cierre";
   conteo: Record<Money, number>;   // denominación → cantidad
   declarado: Money;
