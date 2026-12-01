@@ -217,5 +217,5 @@ body[data-ui="pin"] .modulo-pin { display: block; }
 /* Foto (R-23): cuadrada; recuadro neutro si falta la imagen */
 .foto { aspect-ratio: 1 / 1; border-radius: var(--r-md); overflow: hidden; background: var(--card-2); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.foto-vacia { color: var(--muted); display: grid; place-items: center; }
-.foto-vacia svg { width: 40%; height: 40%; }
+.foto-vacia { color: var(--violet-200); opacity: .85; display: grid; place-items: center; width: 40%; height: 40%; }
+.foto-vacia svg { width: 100%; height: 100%; stroke-width: 1.6; }
