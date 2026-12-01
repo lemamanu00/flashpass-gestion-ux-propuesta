@@ -71,7 +71,10 @@ function lineasItems(ctx, p, h) {
     sep(h),
     t.descuento > 0 && fila(h, p.descuento?.tipo === "consumo_personal" ? "Consumo del personal" : "Descuento", `-${dinero(t.descuento)}`),
     fila(h, "TOTAL", dinero(t.total), "pp-total"),
-    ...p.pagos.filter((x) => x.estado === "aprobado").map((x) => fila(h, MEDIO_TEXTO[x.medio], dinero(x.monto), "pp-chico")),
+    ...p.pagos.filter((x) => x.estado === "aprobado").flatMap((x) => [
+      fila(h, MEDIO_TEXTO[x.medio], dinero(x.monto), "pp-chico"),
+      x.medio === "efectivo" && x.recibido != null && fila(h, `Pagó con ${dinero(x.recibido)}`, `Vuelto ${dinero(x.vuelto ?? 0)}`, "pp-chico"),
+    ]),
   ];
 }
 

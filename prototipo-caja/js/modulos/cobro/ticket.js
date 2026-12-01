@@ -19,7 +19,14 @@ export function montarTicket(contenedor, ctx) {
   }
 
   function cobrar() {
+    const sinCargo = store.sel.totalPedido(store.sel.pedidoActual()) === 0;
     const r = A.pago.iniciarCobro();
+    if (r.ok && sinCargo) { // total $ 0: la autorización ya se dio con el descuento; se completa en un toque
+      const p = store.sel.pedidoActual();
+      const s = A.pago.registrarSinCargo({ autorizadoPor: p.descuento?.autorizadoPor });
+      if (!s.ok) aviso("No se pudo registrar", { nivel: "warn" });
+      return;
+    }
     if (r.ok) return;
     if (r.motivo === "item_sin_stock") aviso("Hay ítems sin stock · sacalos del pedido para cobrar", { nivel: "warn" });
     else if (r.motivo === "item_incompleto") aviso(r.texto ?? "Falta completar el ítem", { nivel: "warn" });
@@ -112,7 +119,7 @@ export function montarTicket(contenedor, ctx) {
       pagoEfectivo && filaTotal(`Pagó con ${dinero(pagoEfectivo.recibido)}`, `Vuelto ${dinero(pagoEfectivo.vuelto)}`, "ok"),
       pagado > 0 && filaTotal("Pagado", dinero(pagado), "ok"),
       h("div", { class: "tc-total", "aria-live": "polite" }, h("span", {}, pagado > 0 ? "Faltan" : "Total"), h("strong", {}, dinero(pagado > 0 ? falta : t.total))),
-      editable && boton({ texto: t.total === 0 ? "Cobrar · sin cargo" : `Cobrar ${dinero(t.total)}`, variante: "primario", grande: true, deshabilitado: !items.length, onClick: cobrar }),
+      editable && boton({ texto: t.total === 0 ? "Registrar sin cargo" : `Cobrar ${dinero(t.total)}`, variante: "primario", grande: true, deshabilitado: !items.length, onClick: cobrar }),
       e.ui.pantalla === "cobro" && pagado === 0 && boton({ texto: "Volver al pedido", icono: "left", onClick: () => A.pago.volverAlPedido() }));
 
     contenedor.replaceChildren(cabeza, lista, pie);

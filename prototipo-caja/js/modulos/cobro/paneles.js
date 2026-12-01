@@ -268,7 +268,11 @@ export function abrirHistorial(ctx, onCerrar) {
         h("span", {}, `${pendImp} ${pendImp === 1 ? "impresión pendiente" : "impresiones pendientes"}`),
         boton({ texto: "Reimprimir", onClick: () => imprimir(A.impresion.imprimirPendientes(), "Impresiones enviadas", "No se pudo imprimir") })),
       ventas.length
-        ? h("p", { class: "muted" }, `${ventas.length} ${ventas.length === 1 ? "venta" : "ventas"} · ${dinero(total)}`)
+        ? h("p", { class: "muted" }, (() => {
+          const anuladas = ventas.filter((p) => p.estado === "anulado").length;
+          const validas = ventas.length - anuladas;
+          return `${validas} ${validas === 1 ? "venta" : "ventas"}${anuladas ? ` · ${anuladas} ${anuladas === 1 ? "anulada" : "anuladas"}` : ""} · ${dinero(total)}`;
+        })())
         : h("p", { class: "muted pn-vacio" }, "Todavía no hay ventas en este turno"),
       h("ul", { class: "pn-lista" }, ...ventas.map((p) => fila(e, p)))));
   }
